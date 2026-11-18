@@ -22,6 +22,9 @@
 
 - Fixed a bug where creating a Microsoft Graph import configuration ignored the selected grant.
 
+- LDAP group-based imports no longer crash if attempting to import managers and a managed group
+  has no imported members. The manager position for that group is skipped instead.
+
 ## Version 3.34.1 10th November 2026
 
 "Wrong Bird"
