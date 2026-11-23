@@ -22,7 +22,7 @@ from os2datascanner.engine2.model.core import Handle, SourceManager
 from os2datascanner.engine2.model.http import (
         WebHandle, WebSource, try_make_relative)
 from os2datascanner.engine2.model.utilities.crawler import (
-        parse_html, make_outlinks)
+        WebCrawler, parse_html, make_outlinks)
 from os2datascanner.engine2.model.utilities.sitemap import (
     process_sitemap_url, _get_url_data)
 from os2datascanner.engine2.conversions.types import Link, OutputType
@@ -337,6 +337,30 @@ class HTTPTestRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def _cdn_redirect_response(self):
+        """serve /media/ from a CDN subdomain, like a CMS with offloaded media"""
+        self.send_response(302)
+        self.send_header("Location", f"http://cdn.localhost:64346{self.path}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _cdn_content_response(self, *, with_body: bool):
+        """serve /media/ on the CDN subdomain itself, naming where it came from"""
+        body = f"served by {self.headers['Host']}{self.path}".encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if with_body:
+            self.wfile.write(body)
+
+    def _video_redirect_response(self):
+        """redirect to an unrelated site, like a short link to an embedded video"""
+        self.send_response(302)
+        self.send_header("Location", "http://example.org/watch")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _trap_redirect_response(self):
         self.send_response(302)
         self.send_header(
@@ -419,7 +443,13 @@ class HTTPTestRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):  # noqa: CCR001 C901
         host = self.headers.get("host")
-        if not host.startswith("localhost"):
+        if self.path.startswith("/media/") and host.startswith("cdn."):
+            self._cdn_content_response(with_body=True)
+        elif self.path.startswith("/media/"):
+            self._cdn_redirect_response()
+        elif self.path == "/video":
+            self._video_redirect_response()
+        elif not host.startswith("localhost"):
             self._redirect_response()
         elif self.path.startswith("/redirect"):
             self._infinite_redirects()
@@ -460,7 +490,13 @@ class HTTPTestRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         host = self.headers.get("host")
-        if not host.startswith("localhost"):
+        if self.path.startswith("/media/") and host.startswith("cdn."):
+            self._cdn_content_response(with_body=False)
+        elif self.path.startswith("/media/"):
+            self._cdn_redirect_response()
+        elif self.path == "/video":
+            self._video_redirect_response()
+        elif not host.startswith("localhost"):
             self._redirect_response()
         elif self.path.startswith("/redirect"):
             self._normal_response()
@@ -676,6 +712,48 @@ class Engine2HTTPExplorationTest(Engine2HTTPSetup, unittest.TestCase):
                     # prevent infinite redirects if something is broken i http.py
                     break
         self.assertEqual(i, TTL, "Wrong number of links scraped. TTL not respected")
+
+    def _crawl(self, source):
+        with resolve_any_to_localhost(), SourceManager() as sm:
+            return [h.presentation_url for h in source.handles(sm)]
+
+    def test_redirect_to_own_subdomain_yields_original_url(self):
+        """A URL served from the site's own CDN subdomain is yielded as itself"""
+        url = "http://localhost:64346/media/doc.pdf"
+
+        self.assertEqual(self._crawl(WebSource(url)), [url])
+
+    def test_redirect_to_foreign_domain_is_not_scanned(self):
+        """A redirect off the site produces only the (out-of-source) target"""
+        source = WebSource("http://localhost:64346/video")
+
+        with resolve_any_to_localhost(), SourceManager() as sm:
+            [handle] = source.handles(sm)
+
+        self.assertEqual(handle.presentation_url, "http://example.org/watch")
+        # The processor skips handles outside the scan's source, so this is
+        # what keeps the foreign target from being scanned
+        self.assertNotIn(handle, source)
+
+    def test_redirect_to_excluded_subdomain_target_is_not_scanned(self):
+        source = WebSource(
+                "http://localhost:64346/media/private/doc.pdf",
+                exclude=["http://cdn.localhost:64346/media/private/"])
+
+        self.assertEqual(self._crawl(source), [])
+
+    def test_redirect_to_sibling_subdomain_is_not_scanned(self):
+        """A scanner rooted on a subdomain doesn't claim its siblings' files"""
+        source = WebSource(
+                "http://intranet.localhost:64346/media/doc.pdf")
+
+        with resolve_any_to_localhost(), SourceManager() as sm:
+            [handle] = source.handles(sm)
+
+        self.assertEqual(handle.presentation_url, "http://cdn.localhost:64346/media/doc.pdf")
+        # The processor skips handles outside the scan's source, so this is
+        # what keeps the sibling's file from being scanned
+        self.assertNotIn(handle, source)
 
     def test_source_with_path(self):
         "Test that new handles are created correctly if the source contains a path"
@@ -921,6 +999,29 @@ class Engine2HTTPSitemapTest(Engine2HTTPSetup, unittest.TestCase):
                 WebHandle.make_handle(new_url) in WebSource(base_url),
                 bool(result is not None))
 
+    @parameterized.expand([
+        ("https://www.example.com/", "https://cdn.example.com/x.pdf", True),
+        ("https://www.example.com/", "https://example.com/x.pdf", True),
+        ("https://www.example.com/", "https://a.b.example.com/x.pdf", True),
+        ("https://www.example.com/", "https://notexample.com/x.pdf", False),
+        ("https://www.example.com/", "https://example.com.evil.net/x.pdf", False),
+        ("https://www.example.com/", "ftp://cdn.example.com/x.pdf", False),
+        # Never downgrade from https to http, but upgrading is fine
+        ("https://www.example.com/", "http://cdn.example.com/x.pdf", False),
+        ("http://www.example.com/", "https://cdn.example.com/x.pdf", True),
+        # Shared public suffixes must not make unrelated sites match
+        ("https://www.foo.co.uk/", "https://bar.co.uk/x.pdf", False),
+        ("https://foo.azurewebsites.net/", "https://bar.azurewebsites.net/x", False),
+        # A domain named like an equivalent label (www, da, ...) is still a domain
+        # see _equiv_domains in crawler.py
+        ("https://www.da.dk/", "https://other.dk/x.pdf", False),
+        ("https://da.dk/", "https://cdn.da.dk/x.pdf", True),
+        # A scanner rooted on a subdomain doesn't reach its siblings
+        ("https://intranet.example.com/", "https://cdn.example.com/x.pdf", False),
+    ])
+    def test_is_under_own_domain(self, base_url, url, expected):
+        self.assertIs(WebCrawler(base_url, session=None).is_under_own_domain(url), expected)
+
 
 class Engine2HTTPResourceTest(Engine2HTTPSetup, unittest.TestCase):
     "Test resources by following handles"
@@ -1032,6 +1133,26 @@ class Engine2HTTPResourceTest(Engine2HTTPSetup, unittest.TestCase):
                     untyped_head.follow(sm).compute_type(),
                     "text/html",
                     f"{untyped_head}: type from GET not used")
+
+    def test_redirect_to_own_subdomain_fetches_subdomain_content(self):
+        """A /media/ URL that redirects to the site's CDN subdomain fetches
+        the CDN's content"""
+        url = "http://localhost:64346/media/notes.txt"
+        source = WebSource(url)
+        expected = b"served by cdn.localhost:64346/media/notes.txt"
+
+        with resolve_any_to_localhost(), SourceManager() as sm:
+            [handle] = source.handles(sm)
+            resource = handle.follow(sm)
+            size = resource.get_size()
+            media_type = resource.compute_type()
+            with resource.make_stream() as fp:
+                content = fp.read()
+
+        self.assertEqual(handle.presentation_url, url)
+        self.assertEqual(content, expected)
+        self.assertEqual(size, len(expected))
+        self.assertEqual(media_type, "text/plain")
 
     def test_mixed_links_resource(self):
         "site mixed with external-, unresponsive- and non-http links"
