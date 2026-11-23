@@ -6,7 +6,7 @@
 from django.utils.translation import gettext_lazy as _
 
 from ..models.scannerjobs.sbsysdb import SBSYSDBScanner
-from .shared import Excludes, Groups, ScannerForm, ScanScopeMixin
+from .shared import Excludes, Groups, GrantSelectWidget, ScannerForm, ScanScopeMixin
 
 
 class SBSYSDBScannerForm(ScanScopeMixin, ScannerForm):
@@ -51,3 +51,6 @@ class SBSYSDBScannerForm(ScanScopeMixin, ScannerForm):
     class Meta:
         model = SBSYSDBScanner
         exclude = Excludes.BASE
+        widgets = {
+            "grant": GrantSelectWidget,
+        }

@@ -17,7 +17,8 @@ def grant_permission_map(field_name: str) -> str:
         "EWSGrant": "ewsgrant",
         "ews_grant": "ewsgrant",
         "GoogleApiGrant": "googleapigrant",
-        "google_api_grant": "googleapigrant"
+        "google_api_grant": "googleapigrant",
+        "grant": "smbgrant",
     }
     return grant_permission_name_map[field_name]
 
@@ -28,8 +29,21 @@ def grant_create_url_map(field_name: str) -> str:
         "ews_grant": "ewsgrant-create",
         "graph_grant": "msgraphgrant-create",
         "google_api_grant": "googleapigrant-create",
+        "grant": "smbgrant-create",
     }
     return grant_create_url_names[field_name]
+
+
+def grant_label_map(field_name: str) -> str:
+    """The grant field's label, for use mid-sentence."""
+    grant_labels = {
+        "smb_grant": _("SMB grant"),
+        "ews_grant": _("EWS grant"),
+        "graph_grant": _("Graph grant"),
+        "google_api_grant": _("Google API grant"),
+        "grant": _("service account"),
+    }
+    return grant_labels[field_name]
 
 
 def grant_plural_label_map(field_name: str) -> str:
@@ -39,5 +53,6 @@ def grant_plural_label_map(field_name: str) -> str:
         "ews_grant": _("EWS grants"),
         "graph_grant": _("Graph grants"),
         "google_api_grant": _("Google API grants"),
+        "grant": _("service accounts"),
     }
     return grant_plural_labels[field_name]

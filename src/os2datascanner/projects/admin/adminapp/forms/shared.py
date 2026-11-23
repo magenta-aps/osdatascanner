@@ -12,6 +12,7 @@ from django.db.models import Q
 from os2datascanner.projects.shared.forms import GroupingModelForm
 from os2datascanner.projects.admin.organizations.models import Account, Organization
 from os2datascanner.projects.admin.organizations.grant_utils import (grant_create_url_map,
+                                                                     grant_label_map,
                                                                      grant_permission_map,
                                                                      grant_plural_label_map)
 from os2datascanner.projects.admin.utilities import UserWrapper
@@ -342,7 +343,7 @@ class ScannerForm(GroupingModelForm):
                                                   kwargs={"org": self.org.pk})
                 field.widget.can_add = self.user.has_perm(
                     f"grants.add_{grant_permission_map(name)}")
-                field.widget.grant_label = field.label
+                field.widget.grant_label = grant_label_map(name)
                 field.widget.grant_label_plural = grant_plural_label_map(name)
 
         # Only allow the user to choose between remediators related to the organization.
