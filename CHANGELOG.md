@@ -47,6 +47,9 @@
 - LDAP group-based imports no longer crash if attempting to import managers and a managed group
   has no imported members. The manager position for that group is skipped instead.
 
+- Fixed Webscanner skipping files that the site serves from one of its own subdomains, such as a
+  CDN (e.g. `www.example.com/media/doc.pdf` redirecting to `cdn.example.com/media/doc.pdf`).
+
 ## Version 3.34.1 10th November 2026
 
 "Wrong Bird"

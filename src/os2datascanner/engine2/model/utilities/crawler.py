@@ -158,17 +158,43 @@ class WebCrawler(Crawler):
                 and not any(url.startswith(excl) for excl in self.exclusions)):
             return super().add(url, ttl, **hints)
 
+    def _is_allowed_scheme(self, url_s: SplitResult) -> bool:
+        # http may become https, but never the reverse.
+        base_scheme = self._split_url.scheme
+        return (
+            url_s.scheme in ("http", "https")
+            and (url_s.scheme == base_scheme
+                 or (base_scheme == "http" and url_s.scheme == "https")))
+
     def is_local(self, url: str):
         """Indicates whether or not the given URL belongs to the same domain
         as the base URL of this WebCrawler (or a sufficiently similar one)."""
         url_s = urlsplit(url)
         surl_s = self._split_url
         return (
-            url_s.scheme in ("http", "https")
-            and (url_s.scheme == surl_s.scheme
-                 or (surl_s.scheme == "http" and url_s.scheme == "https"))
+            self._is_allowed_scheme(url_s)
             and netloc_normalize(
                     url_s.netloc) == netloc_normalize(surl_s.netloc))
+
+    def is_under_own_domain(self, url: str) -> bool:
+        """Indicates whether or not the given URL is on the base URL's domain
+        or on a subdomain of it (so https://cdn.example.com/ for a base URL of
+        https://www.example.com/, but not https://example.org/)."""
+        url_s = urlsplit(url)
+        host = url_s.hostname or ""
+        base = self._split_url.hostname or ""
+
+        # Drop a leading www. (or similar), but only that one label:
+        # netloc_normalize strips such labels anywhere, which would reduce f.e.
+        # www.da.dk to just dk
+        first_label, _, rest = base.partition(".")
+        if first_label in _equiv_domains and "." in rest:
+            base = rest
+
+        return (
+            self._is_allowed_scheme(url_s)
+            and bool(base)
+            and (host == base or host.endswith(f".{base}")))
 
     def is_crawlable(self, url: str):
         """Indicates whether or not the given URL is potentially a target for
@@ -228,8 +254,17 @@ class WebCrawler(Crawler):
                     for element, link in make_outlinks(doc):
                         self._handle_outlink(ttl - 1, element, link)
             elif response.is_redirect and response.next:
-                # Redirects cost a TTL point *and* don't produce anything
-                self.add(response.next.url, ttl - 1)
+                target = response.next.url
+                if (not self.is_local(target)
+                        and self.is_under_own_domain(target)
+                        and not any(target.startswith(excl) for excl in self.exclusions)):
+                    # Served from one of the site's own subdomains (f.e. a CDN).
+                    # yield the original, in-scope URL, as fetching it follows the
+                    # redirect. The target itself is never crawled.
+                    yield (hints, url)
+                else:
+                    # Redirects cost a TTL point *and* don't produce anything
+                    self.add(target, ttl - 1)
                 return
 
         yield (hints, url)
