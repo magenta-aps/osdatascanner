@@ -17,7 +17,9 @@
     • modal_title          – the heading text
     • modal_subtitle       – optional plain text under the title (no block elements, it's placed inside a <p>)
     • modal_body           – the modal content
-    • modal_footer_actions – any button(s) besides the "Cancel"-button (e.g. the primary action)
+    • modal_action_label   – text of the action button (required)
+    • modal_action_attrs   – attributes on the action button, e.g. type="submit" form="{{ modal_id }}-form";
+                             replaces the default type="button", so include a type when overriding it
     • modal_cancel_label   – text of the "Cancel"-button, e.g. "Close"
 {% endcomment %}
 
@@ -70,7 +72,12 @@
         </span>
       </button>
 
-      {% block modal_footer_actions %}{% endblock %}
+      <button {% block modal_action_attrs %}type="button"{% endblock %}
+              class="button button--modal-ui button--cta-button button--text-button">
+        <span>
+          {% block modal_action_label %}{% endblock %}
+        </span>
+      </button>
     </div>
   </div>
 </dialog>

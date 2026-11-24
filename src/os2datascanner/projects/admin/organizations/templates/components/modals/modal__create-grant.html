@@ -32,10 +32,6 @@
   </form>
 {% endblock modal_body %}
 
-{% block modal_footer_actions %}
-  <button type="submit"
-          form="{{ modal_id }}-form"
-          class="button button--modal-ui button--cta-button button--text-button">
-    <span>{% trans "create"|capfirst %}</span>
-  </button>
-{% endblock modal_footer_actions %}
+{% block modal_action_attrs %}type="submit" form="{{ modal_id }}-form"{% endblock %}
+
+  {% block modal_action_label %}{% trans "create"|capfirst %}{% endblock %}

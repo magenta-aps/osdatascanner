@@ -63,20 +63,19 @@
   </fieldset>
 {% endblock modal_body %}
 
-{% block modal_footer_actions %}
-  <button type="button"
-          class="button button--modal-ui button--cta-button button--text-button"
-          id="distribute-matches"
-          name="distribute-matches"
-          title="{% trans "Release results from the selected scannerjobs." %}"
-          hx-confirm="{% trans "Are you sure you want to release the selected results to the users? This action cannot be reversed." %}"
-          hx-target="this"
-          hx-trigger="click"
-          hx-swap="afterend"
-          hx-post="{% url 'distribute' %}"
-          hx-include="[name='distribute-to']:checked"
-          hx-push-url="false"
-          disabled>
-    <span>{% trans "release"|capfirst %}</span>
-  </button>
-{% endblock modal_footer_actions %}
+{% block modal_action_attrs %}
+  type="button"
+  id="distribute-matches"
+  name="distribute-matches"
+  title="{% trans "Release results from the selected scannerjobs." %}"
+  hx-confirm="{% trans "Are you sure you want to release the selected results to the users? This action cannot be reversed." %}"
+  hx-target="this"
+  hx-trigger="click"
+  hx-swap="afterend"
+  hx-post="{% url 'distribute' %}"
+  hx-include="[name='distribute-to']:checked"
+  hx-push-url="false"
+  disabled
+{% endblock modal_action_attrs %}
+
+{% block modal_action_label %}{% trans "release"|capfirst %}{% endblock %}
