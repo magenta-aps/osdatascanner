@@ -11,6 +11,8 @@ import warnings
 from time import sleep
 import structlog
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.backends import ModelBackend
 from django.core.exceptions import SuspiciousOperation
 from django.db.models import Q
 from django.template.response import TemplateResponse
@@ -33,7 +35,7 @@ logger = structlog.get_logger("reportapp")
 
 def convert_context_to_email_body(request):
     body = _("%0D%0A%0D%0A--- Do not alter text below this line! ---%0D%0A")
-    body += f"User: {request.user.username}%0D%0A"
+    body += f"User: {request.user.account.username}%0D%0A"
 
     return body
 
@@ -138,6 +140,33 @@ class OIDCCallback(OIDCAuthenticationCallbackView):
                 self.request, "error_pages/oidc-login-error.html", status=403)
 
 
+def accounts_with_user(**filters) -> list[Account]:
+    """Returns at most two Accounts with a User matching @filters, enough to
+    tell a unique match from an ambiguous one."""
+    return list(Account.objects.filter(user__isnull=False, **filters)
+                .select_related("user")[:2])
+
+
+class AccountModelBackend(ModelBackend):
+    """Authenticates against the Account with the given username. Refuses
+    ambiguous usernames. Users without an Account log in by username."""
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        if username is None:
+            return None
+        accounts = accounts_with_user(username=username)
+        if len(accounts) == 1:
+            return super().authenticate(request, accounts[0].user.username, password, **kwargs)
+        if accounts:
+            # Run the hasher once to reduce the timing difference
+            get_user_model()().set_password(password)
+            return None
+        user = super().authenticate(request, username, password, **kwargs)
+        if user and not hasattr(user, "account"):
+            return user
+        return None
+
+
 class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
     def get_userinfo(self, access_token, id_token, payload):
         # Stash the user info in the request so we have access to it in an
@@ -156,15 +185,18 @@ class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
                     " a username for your account to OSdatascanner.")
             return self.UserModel.objects.none()
 
-        try:
-            account = Account.objects.get(user__username__iexact=username)
-            return [account.user]
-
-        except Account.DoesNotExist:
+        accounts = accounts_with_user(username__iexact=username)
+        if len(accounts) == 1:
+            return [accounts[0].user]
+        if accounts:
+            self.request.oidc_error_text = _(
+                    "Several accounts match the username sent by your"
+                    " organisation's identity provider.")
+        else:
             self.request.oidc_error_text = _(
                     "No account could be found that matched the username"
                     " sent by your organisation's identity provider.")
-            return self.UserModel.objects.none()
+        return self.UserModel.objects.none()
 
     def create_user(self, claims):
         username = claims.get('preferred_username')
@@ -172,6 +204,10 @@ class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
         last_name = claims.get("family_name", "")
         email = claims.get("email", "")
         sid = claims.get("objectSid", "")
+
+        # filter_users_by_claims found no usable Account and has set oidc_error_text
+        if not username or accounts_with_user(username__iexact=username):
+            return None
 
         # Also slight copy pasta from SAML implementation - and we still have the flaw
         # of not being able to deal with multiple Organizations
@@ -201,20 +237,8 @@ class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
         email = claims.get("email", "")
         sid = claims.get("objectSid", "")
 
-        # Todo: This is copy pasta from SAML implementation, end goal is removing SAML.
-        # When the user signs in with SSO, create an account if one does not exist.
-        # This only works if there is only one organization in the database.
-        account = Account.objects.filter(user=user).first()
-        if not account:
-            if Organization.objects.count() == 1:
-                related_org = Organization.objects.first()
-            else:
-                raise RuntimeError("Was not able to determine correct Organization for the user!")
-            account = Account.objects.create(
-                organization=related_org,
-                username=user.username,
-                first_name=user.first_name,
-                last_name=user.last_name)
+        # filter_users_by_claims only returns Users with an Account
+        account = user.account
 
         if email:
             relate_matches_to_user(user, account, email, AliasType.EMAIL)

@@ -11,7 +11,7 @@ from datetime import timedelta
 from rest_framework import serializers
 from rest_framework.fields import UUIDField
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.db.models import (Count, Q, Case, When, Value, F, IntegerField, FloatField,
                               ExpressionWrapper)
 from django.db.models.signals import post_save
@@ -238,7 +238,8 @@ class AccountQuerySet(models.QuerySet):
 
 class AccountManager(models.Manager):
     """ Account and User models come as a pair. AccountManager takes on the responsibility
-    of creating User objects when Accounts are created.
+    of creating User objects when Accounts are created. A User's username is the primary key
+    of its Account, as Account usernames are only unique within an Organization.
     Unique to the report module.
     """
 
@@ -246,20 +247,17 @@ class AccountManager(models.Manager):
         return AccountQuerySet(self.model, using=self._db, hints=self._hints)
 
     # TODO: Out-phase User in favor of Account
-    # This is because User and Account co-exist, but a User doesn't have any unique identifier
-    # that makes sense from an Account..
-    # This means that we risk creating multiple User objects, if users username attribute changes.
-    # It's the best we can do for now, until we out-phase User objects entirely
 
+    @transaction.atomic
     def create(self, **kwargs):
-        user_obj, created = User.objects.update_or_create(
-            username=kwargs.get("username"),
+        account = Account(**kwargs)
+        account.user, created = User.objects.update_or_create(
+            username=str(account.pk),
             defaults={
-                "first_name": kwargs.get("first_name") or '',
-                "last_name": kwargs.get("last_name") or '',
-                "is_superuser": kwargs.get("is_superuser", False)
+                "first_name": account.first_name or '',
+                "last_name": account.last_name or '',
+                "is_superuser": account.is_superuser,
             })
-        account = Account(**kwargs, user=user_obj)
         account.save()
 
         if (account.organization.outlook_categorize_email_permission ==
@@ -279,7 +277,7 @@ class AccountManager(models.Manager):
 
         for account in objs:
             user_obj, created = User.objects.update_or_create(
-                username=account.username,
+                username=str(account.pk),
                 defaults={
                     "first_name": account.first_name or '',
                     "last_name": account.last_name or '',
@@ -299,11 +297,10 @@ class AccountManager(models.Manager):
         return objects
 
     def bulk_update(self, objs, fields, **kwargs):
-        if any(field in ("username", "first_name", "last_name", "is_superuser")
+        if any(field in ("first_name", "last_name", "is_superuser")
                for field in fields):
             for account in objs:
                 user: User = account.user
-                user.username = account.username
                 user.first_name = account.first_name or ''
                 user.last_name = account.last_name or ''
                 user.is_superuser = account.is_superuser

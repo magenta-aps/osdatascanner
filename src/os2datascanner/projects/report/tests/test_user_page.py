@@ -35,6 +35,12 @@ class TestAccountView:
 
         assert view.status_code == 200
 
+    def test_user_menu_shows_account_username(self, egon_account, rf):
+        response = self.get_userpage_object(rf, egon_account)
+
+        assert (f'<span class="user__name">{egon_account.username}</span>'
+                in response.rendered_content)
+
     def test_anonymous_user_redirect(self, rf):
         """A user who is not logged in should be redirected."""
         request = rf.get('/account')

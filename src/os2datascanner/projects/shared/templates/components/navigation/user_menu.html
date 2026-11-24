@@ -15,6 +15,7 @@
 <script src="{% static 'js/user/user_menu.js' %}"></script>
 
 {% if request.user.is_authenticated %}
+  {% firstof request.user.account.username request.user as username %}
   <div class="user">
     <button class="button button--transparent-button button--icon-text-button user-menu__trigger"
             type="button"
@@ -24,7 +25,7 @@
       <span class="user__avatar user__avatar--small">
         {% include "components/decoration/account_image.html" with account=account %}
       </span>
-      <span class="user__name">{{ request.user }}</span>
+      <span class="user__name">{{ username }}</span>
       <i class="material-symbols">arrow_drop_down</i>
     </button>
 
@@ -37,7 +38,7 @@
 
           <div class="user-info">
             <span class="user-info__full-name" title="{{ request.user.get_full_name }}">{{ request.user.get_full_name }}</span>
-            <span class="user-info__user-name" title="{{ request.user }}">{{ request.user }}</span>
+            <span class="user-info__user-name" title="{{ username }}">{{ username }}</span>
           </div>
         </div>
 

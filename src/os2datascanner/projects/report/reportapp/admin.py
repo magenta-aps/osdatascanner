@@ -173,6 +173,8 @@ class MyUserAdmin(UserAdmin):
 
     inlines = [ProfileInline]
     can_delete = False
+    search_fields = UserAdmin.search_fields + ("account__username",)
+    list_display = ("account__username",) + UserAdmin.list_display
 
     def get_form(self, request, obj=None, **kwargs):
         if not request.user.is_superuser:

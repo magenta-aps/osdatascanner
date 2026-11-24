@@ -35,7 +35,7 @@ class TestEventCollector:
 
             # Assert: We have to remember the User
             assert User.objects.filter(
-                username=account.get("username"),
+                username=account.get("pk"),
                 first_name=account.get("first_name"),
                 last_name=account.get("last_name"),
             ).exists() is True
@@ -82,7 +82,7 @@ class TestEventCollector:
             assert Account.objects.filter(**account).exists() is True
             # Assert: We have to remember the User
             assert User.objects.filter(
-                username=account.get("username"),
+                username=account.get("pk"),
                 first_name=account.get("first_name"),
                 last_name=account.get("last_name"),
             ).exists() is True
@@ -118,7 +118,7 @@ class TestEventCollector:
             # Assert: filters for every obj, unpacking all their expected params.
             assert Account.objects.filter(**account).exists() is True
             assert User.objects.filter(
-                username=account.get("username"),
+                username=account.get("pk"),
                 first_name=account.get("first_name"),
                 last_name=account.get("last_name"),
             ).exists() is True

@@ -29,13 +29,16 @@ class Command(BaseCommand):
         username = password = "dev"
 
         self.stdout.write("Looking for superuser dev..")
-        try:
-            user = User.objects.get(username=username)
+        # "dev" can exist in several organizations; configure each of them.
+        users = User.objects.filter(account__username=username)
+        if not users:
+            self.stdout.write(self.style.WARNING("User does not exist! "
+                                                 "Did you run this command in the admin module?"))
+            return
+
+        for user in users:
             user.is_staff = True  # A bit funny, we should be superuser because of the account,
             # but it doesn't set is_staff which is Django admin login.
             user.set_password(password)
             user.save()
-            self.stdout.write(self.style.SUCCESS("Superuser dev/dev created successfully!"))
-        except User.DoesNotExist:
-            self.stdout.write(self.style.WARNING("User does not exist! "
-                                                 "Did you run this command in the admin module?"))
+        self.stdout.write(self.style.SUCCESS("Superuser dev/dev created successfully!"))
