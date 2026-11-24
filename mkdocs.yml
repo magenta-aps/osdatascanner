@@ -54,7 +54,10 @@ nav:
     - Frontend Architecture: architecture/frontend.md
     - Buttons: frontend/buttons/buttons.md
     - Icons: frontend/icons.md
-    - Components: frontend/components/utility.md
+    - Components:
+      - Overview: frontend/components/index.md
+      - Modal dialogs: frontend/components/modal-dialog.md
+      - Popovers: frontend/components/popover.md
     - Tables: frontend/tables.md
   - Other:
     - Reusable components: reusable-components.md
