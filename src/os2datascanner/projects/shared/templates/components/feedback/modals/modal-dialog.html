@@ -8,7 +8,7 @@
 
   Required context vars:
     • modal_id     – id of the <dialog>, also used for its title's id.
-    • close_label  – aria-label and title for the close and cancel buttons.
+    • close_label  – aria-label and title for the close (✕) button, and title for the "Cancel"-button.
 
   Blocks:
     • modal_scripts        – extra scripts; use {{ block.super }} to keep modal-dialog.js
@@ -59,7 +59,6 @@
     <div class="modal-dialog__footer">
       <button type="button"
               class="button button--modal-ui button--outline-button button--text-button"
-              aria-label="{{ close_label }}"
               title="{{ close_label }}"
               data-close-modal>
         <span>

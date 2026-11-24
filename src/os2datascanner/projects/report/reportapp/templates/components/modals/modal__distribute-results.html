@@ -36,7 +36,6 @@
     <button type="button"
             class="button button--modal-ui button--transparent-button button--text-button"
             id="clear-distribute-selection"
-            aria-label="{% trans "Clear all selected scannerjobs." %}"
             title="{% trans "Clear all selected scannerjobs." %}"
             disabled>{% trans "clear selected"|capfirst %}</button>
   </div>
@@ -69,7 +68,6 @@
           class="button button--modal-ui button--cta-button button--text-button"
           id="distribute-matches"
           name="distribute-matches"
-          aria-label="{% trans "Release results from the selected scannerjobs." %}"
           title="{% trans "Release results from the selected scannerjobs." %}"
           hx-confirm="{% trans "Are you sure you want to release the selected results to the users? This action cannot be reversed." %}"
           hx-target="this"
