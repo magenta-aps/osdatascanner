@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Footer layouts of the modal dialog</title>
+  <desc id="desc">In a narrow modal, the two footer buttons share the footer's width equally. In a wide modal, the buttons have a fixed width and sit in the bottom-right corner.</desc>
+
+  <style>
+    text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .caption { font-size: 14px; font-weight: 600; fill: #222; }
+    .placeholder-title { fill: #c9ced6; }
+    .placeholder-line { fill: #e5e7eb; }
+    .cancel { fill: #fff; stroke: #cbd5e2; stroke-width: 1.25; }
+    .cancel-text { fill: #21759c; font-size: 10px; font-weight: 600; text-anchor: middle; }
+    .action { fill: #21759c; }
+    .action-text { fill: #fff; font-size: 10px; font-weight: 600; text-anchor: middle; }
+    .close { stroke: #21759c; stroke-width: 1.5; stroke-linecap: round; }
+  </style>
+
+  <rect width="800" height="480" fill="#dcdee1"/>
+
+  <!-- Narrow modal -->
+  <text class="caption" x="40" y="38">Narrow modal: the buttons share the footer's width</text>
+  <rect x="40" y="56" width="384" height="170" rx="12" fill="#fff"/>
+  <rect class="placeholder-title" x="59" y="75" width="140" height="12" rx="3"/>
+  <g class="close">
+    <line x1="397" y1="76" x2="405" y2="84"/>
+    <line x1="405" y1="76" x2="397" y2="84"/>
+  </g>
+  <rect class="placeholder-line" x="59" y="107" width="346" height="8" rx="2"/>
+  <rect class="placeholder-line" x="59" y="123" width="300" height="8" rx="2"/>
+  <rect class="placeholder-line" x="59" y="139" width="320" height="8" rx="2"/>
+  <rect class="cancel" x="59" y="181" width="168" height="26" rx="3"/>
+  <text class="cancel-text" x="143" y="197.5">Annullér</text>
+  <rect class="action" x="237" y="181" width="168" height="26" rx="3"/>
+  <text class="action-text" x="321" y="197.5">Opret</text>
+
+  <!-- Wide modal -->
+  <text class="caption" x="40" y="268">Wide modal: fixed-width buttons in the bottom-right corner</text>
+  <rect x="40" y="286" width="720" height="170" rx="12" fill="#fff"/>
+  <rect class="placeholder-title" x="59" y="305" width="200" height="12" rx="3"/>
+  <g class="close">
+    <line x1="733" y1="306" x2="741" y2="314"/>
+    <line x1="741" y1="306" x2="733" y2="314"/>
+  </g>
+  <rect class="placeholder-line" x="59" y="337" width="682" height="8" rx="2"/>
+  <rect class="placeholder-line" x="59" y="353" width="600" height="8" rx="2"/>
+  <rect class="placeholder-line" x="59" y="369" width="640" height="8" rx="2"/>
+  <rect class="cancel" x="491" y="411" width="120" height="26" rx="3"/>
+  <text class="cancel-text" x="551" y="427.5">Annullér</text>
+  <rect class="action" x="621" y="411" width="120" height="26" rx="3"/>
+  <text class="action-text" x="681" y="427.5">Frigiv</text>
+</svg>
