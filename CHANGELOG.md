@@ -6,6 +6,18 @@
 
 - It's now possible to create new service accounts through the SBSYS scannerform.
 
+- The modal dialog component now has a consistent footer and work better with screen readers:
+  - The cancel and action buttons are taller and equally wide. In narrow modals they share the
+    footer's width, and in wide modals they sit in the bottom-right corner.
+  - The cancel button has the same label in every modal using the component.
+  - Modal buttons with visible text no longer override it for screen readers, and the
+    release-results modal's search field and list of scanner jobs have labels now.
+  - The shared modal dialog component renders the subtitle and the action button itself, so every
+    modal gets the same layout and styling.
+
+- The frontend component documentation now has a page per component, starting with modal dialogs
+  and popovers.
+
 ### Bugfixes
 
 - Fixed background job status and cancel endpoints (imports and analyses) being reachable without
