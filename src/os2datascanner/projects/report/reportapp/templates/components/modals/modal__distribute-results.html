@@ -29,6 +29,7 @@
       <input type="search"
              id="search-bar"
              placeholder="{% trans "search"|capfirst %}"
+             aria-label="{% trans "search for scannerjob"|capfirst %}"
              autofocus
              autocomplete="off">
     </div>
@@ -41,6 +42,7 @@
   </div>
 
   <fieldset class="distribute-withheld-list__wrapper form__fieldset">
+    <legend class="screen-reader-only">{% trans "scannerjobs to release"|capfirst %}</legend>
     <div class="distribute-withheld-list__container">
       <ul id="scannerjob-list" class="distribute__list">
         {% for scan in undistributed_scannerjobs %}
@@ -53,7 +55,7 @@
                      value="{{ scan.scanner_pk|unlocalize }}"
                      autocomplete="off">
               <label for="select-{{ scan.scanner_pk }}">
-                <span title="{% trans "Select this scannerjob for release." %}">{{ scan.scanner_name }} ({{ scan.total }})</span>
+                <span>{{ scan.scanner_name }} ({{ scan.total }})</span>
               </label>
             </div>
           </li>
