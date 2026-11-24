@@ -8,7 +8,7 @@
   {% trans "administer access"|capfirst %}
 {% endblock %}
 
-{% block modal_subtitle %}<p class="header__subtitle">{{ shared_account.email }}</p>{% endblock %}
+{% block modal_subtitle %}{{ shared_account.email }}{% endblock %}
 
 {% block modal_body %}
   <form id="{{ modal_id }}-form"

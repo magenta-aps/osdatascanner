@@ -10,7 +10,7 @@
   {% trans "create grant"|capfirst %}
 {% endblock %}
 
-{% block modal_subtitle %}<p class="header__subtitle">{{ form.instance.verbose_name }}</p>{% endblock %}
+{% block modal_subtitle %}{{ form.instance.verbose_name }}{% endblock %}
 
 {% block modal_body %}
   {# Swapped out of band into the snackbars, e.g. for the Graph grant's "fetch expiry date": #}

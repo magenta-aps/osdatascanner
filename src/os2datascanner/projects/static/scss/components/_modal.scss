@@ -318,6 +318,10 @@
     .header__subtitle {
       margin: 0;
     }
+
+    .header__subtitle:empty {
+      display: none;
+    }
   }
 
   &__body {

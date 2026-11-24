@@ -14,13 +14,11 @@
 {% endblock %}
 
 {% block modal_subtitle %}
-  <p class="header__subtitle">
-    {% blocktrans trimmed %}
-      Choose the scanner jobs from the list below to include in the release. The targeted
-      results will be made available immediately for the users when you click on &quot;release&quot;.
-      This action cannot be reversed.
-    {% endblocktrans %}
-  </p>
+  {% blocktrans trimmed %}
+    Choose the scanner jobs from the list below to include in the release. The targeted
+    results will be made available immediately for the users when you click on &quot;release&quot;.
+    This action cannot be reversed.
+  {% endblocktrans %}
 {% endblock modal_subtitle %}
 
 {% block modal_body %}

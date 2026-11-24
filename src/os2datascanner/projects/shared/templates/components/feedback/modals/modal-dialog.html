@@ -15,7 +15,7 @@
     • modal_attrs          – extra attributes on the <dialog>, e.g. data-open-on-load
     • modal_modifier       – modifier class, e.g. "modal-dialog--distribute"
     • modal_title          – the heading text
-    • modal_subtitle       – optional, e.g. <p class="header__subtitle">
+    • modal_subtitle       – optional plain text under the title (no block elements, it's placed inside a <p>)
     • modal_body           – the modal content
     • modal_footer_actions – any button(s) besides the "Cancel"-button (e.g. the primary action)
     • modal_cancel_label   – text of the "Cancel"-button, e.g. "Close"
@@ -49,7 +49,9 @@
         </button>
       </div>
 
-      {% block modal_subtitle %}{% endblock %}
+      {# djlint:off #}
+      <p class="header__subtitle">{% block modal_subtitle %}{% endblock %}</p>
+      {# djlint:on #}
     </div>
 
     <div class="modal-dialog__body">
