@@ -7,13 +7,14 @@ import re
 from copy import deepcopy
 import json
 import hashlib
+from typing import override
 import warnings
 from time import sleep
 import structlog
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
-from django.core.exceptions import SuspiciousOperation
+from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.db.models import Q
 from django.template.response import TemplateResponse
 from django.shortcuts import redirect
@@ -31,6 +32,7 @@ from os2datascanner.projects.report.organizations.models import (
 from mozilla_django_oidc.views import OIDCAuthenticationCallbackView
 
 logger = structlog.get_logger("reportapp")
+UserModel = get_user_model()
 
 
 def convert_context_to_email_body(request):
@@ -140,31 +142,27 @@ class OIDCCallback(OIDCAuthenticationCallbackView):
                 self.request, "error_pages/oidc-login-error.html", status=403)
 
 
-def accounts_with_user(**filters) -> list[Account]:
-    """Returns at most two Accounts with a User matching @filters, enough to
-    tell a unique match from an ambiguous one."""
-    return list(Account.objects.filter(user__isnull=False, **filters)
-                .select_related("user")[:2])
-
-
 class AccountModelBackend(ModelBackend):
     """Authenticates against the Account with the given username. Refuses
     ambiguous usernames. Users without an Account log in by username."""
 
+    @override
     def authenticate(self, request, username=None, password=None, **kwargs):
         if username is None:
             return None
-        accounts = accounts_with_user(username=username)
-        if len(accounts) == 1:
-            return super().authenticate(request, accounts[0].user.username, password, **kwargs)
-        if accounts:
-            # Run the hasher once to reduce the timing difference
-            get_user_model()().set_password(password)
+        try:
+            user = UserModel.objects.get(account__username=username)
+        except UserModel.MultipleObjectsReturned:
+            # Ambiguous username: run the hasher as for a unique match, so the
+            # timing does not reveal which usernames exist.
+            UserModel().set_password(password)
             return None
-        user = super().authenticate(request, username, password, **kwargs)
-        if user and not hasattr(user, "account"):
-            return user
-        return None
+        except UserModel.DoesNotExist:
+            # Users without an Account, such as superusers, log in by User username.
+            # Users with an Account can only log in by Account username.
+            user = super().authenticate(request, username, password, **kwargs)
+            return user if user and not hasattr(user, "account") else None
+        return super().authenticate(request, user.username, password, **kwargs)
 
 
 class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
@@ -175,39 +173,39 @@ class OIDCAuthenticationBackend(auth.OIDCAuthenticationBackend):
         self.request.user_info = ui
         return ui
 
+    @override
     def filter_users_by_claims(self, claims):
-        """ Defines how the OIDC process is supposed to identify Django-users by claims."""
+        """Returns the User of the Account matching the claimed username, or
+        nothing if no Account matches. Raises PermissionDenied, which stops the
+        login, if the username is missing or matches several Accounts."""
 
         username = claims.get('preferred_username')
         if not username:
             self.request.oidc_error_text = _(
                     "Your organisation's identity provider did not send"
                     " a username for your account to OSdatascanner.")
-            return self.UserModel.objects.none()
+            raise PermissionDenied
 
-        accounts = accounts_with_user(username__iexact=username)
-        if len(accounts) == 1:
-            return [accounts[0].user]
-        if accounts:
+        try:
+            return [self.UserModel.objects.get(account__username__iexact=username)]
+        except self.UserModel.MultipleObjectsReturned:
             self.request.oidc_error_text = _(
                     "Several accounts match the username sent by your"
                     " organisation's identity provider.")
-        else:
+            raise PermissionDenied
+        except self.UserModel.DoesNotExist:
             self.request.oidc_error_text = _(
                     "No account could be found that matched the username"
                     " sent by your organisation's identity provider.")
         return self.UserModel.objects.none()
 
+    @override
     def create_user(self, claims):
         username = claims.get('preferred_username')
         first_name = claims.get("given_name", "")
         last_name = claims.get("family_name", "")
         email = claims.get("email", "")
         sid = claims.get("objectSid", "")
-
-        # filter_users_by_claims found no usable Account and has set oidc_error_text
-        if not username or accounts_with_user(username__iexact=username):
-            return None
 
         # Also slight copy pasta from SAML implementation - and we still have the flaw
         # of not being able to deal with multiple Organizations

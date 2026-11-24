@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 11:30+0100\n"
+"POT-Creation-Date: 2026-11-24 10:39+0100\n"
 "Language: Danish\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2463,6 +2463,14 @@ msgid ""
 msgstr ""
 "Din organisations identity provider fik ikke sendt brugernavnet på din konto "
 "til OSdatascanner."
+
+#: reportapp/utils.py
+msgid ""
+"Several accounts match the username sent by your organisation's identity "
+"provider."
+msgstr ""
+"Flere konti passer med brugernavnet sendt af din organisations identity "
+"provider."
 
 #: reportapp/utils.py
 msgid ""

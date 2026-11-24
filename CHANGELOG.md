@@ -10,6 +10,9 @@
 
 - Fixed buggy icons on "edit SSO" button.
 
+- Fixed the report module failing to import an account whose username another organization
+  already uses. Accounts in different organizations can now share a username.
+
 - Fixed admin scannerjob views, forms and listings exposing or accepting objects from other
   clients. They are now limited to the organizations of the user's client.
 

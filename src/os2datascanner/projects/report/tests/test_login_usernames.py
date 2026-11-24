@@ -5,6 +5,7 @@
 
 import pytest
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 
 from os2datascanner.projects.report.organizations.models import Account
 from os2datascanner.projects.report.reportapp.utils import (
@@ -50,7 +51,7 @@ class TestAccountModelBackend:
     def test_account_pk_fails(self, rf, laeral):
         assert self.authenticate(rf, laeral.user.username, "blackstaff") is None
 
-    def test_user_without_account_uses_bare_username(self, rf):
+    def test_authenticates_user_without_account(self, rf):
         elminster = User.objects.create_user("elminster", password="mystra")
 
         assert self.authenticate(rf, "elminster", "mystra") == elminster
@@ -59,32 +60,31 @@ class TestAccountModelBackend:
 @pytest.mark.django_db
 class TestOIDCAuthenticationBackend:
 
-    def filter_users(self, rf, username):
+    @pytest.fixture
+    def backend(self, rf):
         backend = OIDCAuthenticationBackend()
         backend.request = rf.get("/oidc/callback/")
-        return backend, backend.filter_users_by_claims({"preferred_username": username})
+        return backend
 
-    def test_finds_account_ignoring_case(self, rf, laeral):
-        _backend, users = self.filter_users(rf, "Laeral")
+    def test_finds_account_ignoring_case(self, backend, laeral):
+        users = backend.filter_users_by_claims({"preferred_username": "Laeral"})
 
         assert users == [laeral.user]
 
-    def test_refuses_username_of_several_organizations(self, rf, volos):
-        backend, users = self.filter_users(rf, "volo")
+    def test_refuses_username_of_several_organizations(self, backend, volos):
+        with pytest.raises(PermissionDenied):
+            backend.filter_users_by_claims({"preferred_username": "volo"})
 
-        assert not users
         assert backend.request.oidc_error_text
 
-    def test_create_user_refuses_existing_username(self, rf, volos):
-        backend = OIDCAuthenticationBackend()
-        backend.request = rf.get("/oidc/callback/")
-        account_count = Account.objects.count()
+    def test_refuses_missing_username(self, backend):
+        with pytest.raises(PermissionDenied):
+            backend.filter_users_by_claims({})
 
-        assert backend.create_user({"preferred_username": "Volo"}) is None
-        assert Account.objects.count() == account_count
+        assert backend.request.oidc_error_text
 
-    def test_unknown_username(self, rf, laeral):
-        backend, users = self.filter_users(rf, "manshoon")
+    def test_unknown_username(self, backend, laeral):
+        users = backend.filter_users_by_claims({"preferred_username": "manshoon"})
 
         assert not users
         assert backend.request.oidc_error_text
