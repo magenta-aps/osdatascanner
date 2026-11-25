@@ -2,6 +2,10 @@
 
 ## Version 3.3x.x xx November 2026
 
+### General improvements
+
+- It's now possible to create new service accounts through the SBSYS scannerform.
+
 ### Bugfixes
 
 - Fixed background job status and cancel endpoints (imports and analyses) being reachable without
