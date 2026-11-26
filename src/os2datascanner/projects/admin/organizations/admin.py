@@ -77,6 +77,7 @@ class OrganizationAdmin(admin.ModelAdmin):
             _("Deletion settings"),
             {
                 "fields": ('outlook_delete_email_permission',
+                           'outlook_delete_calendar_permission',
                            'onedrive_delete_permission',
                            'smb_delete_permission',
                            'exchange_delete_permission',

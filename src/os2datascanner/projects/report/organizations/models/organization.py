@@ -66,6 +66,9 @@ class Organization(Core_Organization):
     def has_msgraph_email_delete_permission(self) -> bool:
         return self.outlook_delete_email_permission
 
+    def has_msgraph_calendar_delete_permission(self) -> bool:
+        return self.outlook_delete_calendar_permission
+
     def has_msgraph_file_delete_permission(self) -> bool:
         return self.onedrive_delete_permission
 
