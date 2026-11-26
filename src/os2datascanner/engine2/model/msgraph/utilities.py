@@ -93,6 +93,9 @@ class MSGraphSource(Source):
         def delete_message(self, owner, msg_id):
             return self.delete(f"users/{owner}/messages/{msg_id}")
 
+        def delete_event(self, owner, event_id):
+            return self.delete(f"users/{owner}/events/{event_id}")
+
         def delete_file(self, drive_path, item_path):
             return self.delete(f"{drive_path}/root:/{item_path}")
 

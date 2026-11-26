@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.core.exceptions import PermissionDenied
 from os2datascanner.engine2.model.core import Handle
 from os2datascanner.engine2.model.msgraph import MSGraphMailMessageHandle
+from os2datascanner.engine2.model.msgraph.calendar import MSGraphCalendarEventHandle
 from os2datascanner.engine2.model.msgraph.files import MSGraphFileHandle
 from os2datascanner.engine2.model.msgraph.utilities import MSGraphSource
 from os2datascanner.projects.grants.models.graphgrant import GraphGrant
@@ -149,6 +150,50 @@ def delete_email(document_report, account: Account):
                 raise PermissionDenied(delete_failed_message)
 
 
+def delete_calendar_event(document_report, account: Account):
+    """ Deletes a calendar event through the MSGraph API and handles DocumentReport accordingly."""
+    from os2datascanner.projects.report.reportapp.models.documentreport import DocumentReport
+    from os2datascanner.projects.report.reportapp.views.utilities.document_report_utilities \
+        import handle_report
+
+    graph_grant = check_msgraph_grant(account.organization)
+
+    event_handle = next(
+        (handle for handle in document_report.matches.handle.walk_up()
+         if isinstance(handle, MSGraphCalendarEventHandle)), None)
+    if not event_handle:
+        raise PermissionDenied(_("Couldn't find a calendar event to delete!"))
+
+    # The mailbox is taken from the event itself, as it may be a shared mailbox.
+    mailbox = event_handle.source.handle.relative_path
+
+    with requests.Session() as session:
+        gc = GraphCaller(graph_grant.make_token, session)
+
+        try:
+            delete_response = gc.delete_event(mailbox, event_handle.relative_path)
+
+            if delete_response.ok:
+                logger.info(f"Successfully deleted calendar event on behalf of {account}! "
+                            "Setting resolution status REMOVED")
+                handle_report(account,
+                              document_report=document_report,
+                              action=DocumentReport.ResolutionChoices.REMOVED)
+        except requests.HTTPError as ex:
+            if ex.response.status_code in (404, 410):
+                handle_report(account,
+                              document_report=document_report,
+                              action=DocumentReport.ResolutionChoices.REMOVED)
+                logger.info(f"Delete calendar event got response code {ex.response.status_code}! "
+                            "Interpreted as event deleted - Document report handled as deleted")
+            else:
+                delete_failed_message = _(
+                    "Couldn't delete calendar event! Code: {status_code}").format(
+                        status_code=ex.response.status_code)
+                logger.warning("Couldn't delete calendar event!", exc_info=ex)
+                raise PermissionDenied(delete_failed_message)
+
+
 def get_handle_from_document_report(document_report, handle_type) -> Handle:
     """ Walks up a DocumentReport's metadata chain to return provided handle type or None. """
     # Look to grab the handle that represents the email (to support matches in attachments)
@@ -198,6 +243,32 @@ def try_msgraph_mail_delete(request, pks: list[int]) -> (bool, str):
     for report in DocumentReport.objects.filter(pk__in=pks):
         try:
             delete_email(report, user.account)
+        except PermissionDenied as e:
+            errors.append(str(e))
+        except Exception as ex:
+            logger.exception(f"unexpected error during deletion of report {report.pk}",
+                             exc_info=True)
+            errors.append(f"unexpected error during deletion: {ex}")
+    return format_delete_result(errors)
+
+
+def try_msgraph_calendar_delete(request, pks: list[int]) -> tuple[bool, str]:
+    """Wraps delete_calendar_event with the standard (request, pks) -> (bool, str) interface."""
+    from os2datascanner.projects.report.reportapp.models.documentreport import DocumentReport
+    from os2datascanner.projects.report.reportapp.views.utilities.document_report_utilities \
+        import validate_delete_request, DeleteRequestError, format_delete_result
+    user = request.user
+    if not user.account.organization.has_msgraph_calendar_delete_permission():
+        logger.warning("MSGraph calendar deletion request with function disabled!", user=user)
+        return (False, _("Function not enabled"))
+    try:
+        validate_delete_request(user, pks)
+    except DeleteRequestError as e:
+        return (False, str(e))
+    errors: list[str] = []
+    for report in DocumentReport.objects.filter(pk__in=pks):
+        try:
+            delete_calendar_event(report, user.account)
         except PermissionDenied as e:
             errors.append(str(e))
         except Exception as ex:
