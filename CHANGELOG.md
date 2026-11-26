@@ -2,6 +2,10 @@
 
 ## Version 3.3x.x xx November 2026
 
+### New in this release
+
+- Added delete button and organization setting for Outlook calendar results.
+
 ### General improvements
 
 - It's now possible to create new service accounts through the SBSYS scannerform.

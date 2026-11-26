@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 14:10+0100\n"
+"POT-Creation-Date: 2026-11-24 14:55+0100\n"
 "Language: Danish\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -976,6 +976,18 @@ msgstr ""
 "handling kan ikke fortrydes i OSdatascanner. Er du sikker?"
 
 #: reportapp/templates/components/report_table/row_base.html
+msgid "Deletes calendar event from Outlook"
+msgstr "Sletter kalender event fra Outlook"
+
+#: reportapp/templates/components/report_table/row_base.html
+msgid ""
+"You are about to delete the selected calendar event from Outlook. "
+"OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte kalender event fra Outlook. Denne handling kan "
+"ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/components/report_table/row_base.html
 msgid "Deletes mail from Gmail"
 msgstr "Sletter email fra Gmail"
 
@@ -1264,6 +1276,10 @@ msgstr "Exchangeserveren"
 #: reportapp/templates/components/report_table/toolbar.html
 msgid "calendar events"
 msgstr "kalender events"
+
+#: reportapp/templates/components/report_table/toolbar.html
+msgid "Outlook"
+msgstr "Outlook"
 
 #: reportapp/templates/components/report_table/toolbar.html
 msgid "gmail"
@@ -2836,6 +2852,15 @@ msgstr "Din organisation tillader ikke denne handling."
 #, python-brace-format
 msgid "Couldn't delete email! Code: {status_code}"
 msgstr "Kunne ikke slette email! Fejlkode: {status_code}"
+
+#: reportapp/views/utilities/msgraph_utilities.py
+msgid "Couldn't find a calendar event to delete!"
+msgstr "Kunne ikke finde et kalender event at slette!"
+
+#: reportapp/views/utilities/msgraph_utilities.py
+#, python-brace-format
+msgid "Couldn't delete calendar event! Code: {status_code}"
+msgstr "Kunne ikke slette kalender event! Fejlkode: {status_code}"
 
 #: reportapp/views/utilities/msgraph_utilities.py
 msgid "You currently have no Outlook reports. Can't create categories!"

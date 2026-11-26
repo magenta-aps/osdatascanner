@@ -5073,6 +5073,10 @@ msgid "Mails on Microsoft Online"
 msgstr "Mails på Microsoft Online"
 
 #: organizations/templates/organizations/org_update.html
+msgid "calendar events in Outlook"
+msgstr "kalender events i Outlook"
+
+#: organizations/templates/organizations/org_update.html
 msgid "Files on OneDrive/Sharepoint"
 msgstr "Filer på OneDrive/Sharepoint"
 
