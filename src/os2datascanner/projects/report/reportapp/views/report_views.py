@@ -180,6 +180,7 @@ class ReportView(LoginRequiredMixin, ListView):
                 org.has_gdrive_file_delete_permission,
                 org.has_msgraph_email_delete_permission,
                 org.has_msgraph_file_delete_permission,
+                org.has_msgraph_calendar_delete_permission,
             ]
         )
         if has_delete_permission:
@@ -227,6 +228,10 @@ class ReportView(LoginRequiredMixin, ListView):
                     context["show_msgraph_file_mass_delete_button"] = (
                         org.has_msgraph_file_delete_permission()
                     )
+                case ["msgraph-calendar"]:
+                    context["show_msgraph_calendar_mass_delete_button"] = (
+                        org.has_msgraph_calendar_delete_permission()
+                    )
                 case _:
                     logger.info("Mass deletion not applicable", source=s)
 
@@ -238,6 +243,8 @@ class ReportView(LoginRequiredMixin, ListView):
         context["show_gdrive_delete_button"] = org.has_gdrive_file_delete_permission()
         context["show_msgraph_email_delete_button"] = org.has_msgraph_email_delete_permission()
         context["show_msgraph_file_delete_button"] = org.has_msgraph_file_delete_permission()
+        context["show_msgraph_calendar_delete_button"] = (
+            org.has_msgraph_calendar_delete_permission())
 
         # Retention policy details
         context["retention_policy"] = self.org.retention_policy
@@ -404,6 +411,8 @@ class UndistributedView(PermissionRequiredMixin, ReportView):
         context["show_ews_mass_delete_button"] = False
         context["show_ews_calendar_delete_button"] = False
         context["show_ews_calendar_mass_delete_button"] = False
+        context["show_msgraph_calendar_delete_button"] = False
+        context["show_msgraph_calendar_mass_delete_button"] = False
         context["show_gmail_delete_button"] = False
         context["show_gmail_mass_delete_button"] = False
         context["show_drive_delete_button"] = False
@@ -433,6 +442,8 @@ class HandledMixin:
         context["show_ews_mass_delete_button"] = False
         context["show_ews_calendar_delete_button"] = False
         context["show_ews_calendar_mass_delete_button"] = False
+        context["show_msgraph_calendar_delete_button"] = False
+        context["show_msgraph_calendar_mass_delete_button"] = False
         context["show_gmail_delete_button"] = False
         context["show_gmail_mass_delete_button"] = False
         context["show_drive_delete_button"] = False

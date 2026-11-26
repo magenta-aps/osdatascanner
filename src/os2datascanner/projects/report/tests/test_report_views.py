@@ -470,6 +470,18 @@ class TestUserReportView:
         # Assert:
         assert response.context.get("show_msgraph_email_mass_delete_button", False) == org_perm
 
+    @pytest.mark.parametrize("org_perm", [True, False])
+    def test_msgraph_calendar_mass_delete_button_follows_setting(
+            self, client, egon_account, egon_email_alias, org_perm, olsenbanden_organization):
+        olsenbanden_organization.outlook_delete_calendar_permission = org_perm
+        olsenbanden_organization.save()
+        create_reports_for(egon_email_alias, source_type="msgraph-calendar", num=2)
+
+        client.force_login(egon_account.user)
+        response = client.get(reverse_lazy("index"))
+
+        assert response.context.get("show_msgraph_calendar_mass_delete_button", False) == org_perm
+
     def test_mass_deletion_buttons_all_different_source_type(self, client, egon_account,
                                                              egon_email_alias,
                                                              olsenbanden_organization):

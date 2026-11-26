@@ -13,7 +13,8 @@ from .base_views import HTMXEndpointView, BaseMassView
 from .utilities.ews_utilities import try_ews_delete, try_ewscalendar_delete
 from .utilities.google_utilities import try_gmail_delete, try_gdrive_delete
 from .utilities.smb_utilities import try_smb_delete_1
-from .utilities.msgraph_utilities import try_msgraph_mail_delete, try_msgraph_file_delete
+from .utilities.msgraph_utilities import (
+    try_msgraph_mail_delete, try_msgraph_file_delete, try_msgraph_calendar_delete)
 
 DeleteFn = Callable[[HttpRequest, list[int]], tuple[bool, str]]
 
@@ -115,6 +116,16 @@ class DeleteEWSCalendarView(BaseDeleteView):
 class MassDeleteEWSCalendarView(BaseMassDeleteView):
     """View for deleting multiple EWS calendar events."""
     delete_fn = staticmethod(try_ewscalendar_delete)
+
+
+class DeleteMSGraphCalendarView(BaseDeleteView):
+    """View for deleting a MSGraph calendar event."""
+    delete_fn = staticmethod(try_msgraph_calendar_delete)
+
+
+class MassDeleteMSGraphCalendarView(BaseMassDeleteView):
+    """View for deleting multiple MSGraph calendar events."""
+    delete_fn = staticmethod(try_msgraph_calendar_delete)
 
 
 class DeleteGmailView(BaseDeleteView):
