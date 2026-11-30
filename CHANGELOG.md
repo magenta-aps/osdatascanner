@@ -41,6 +41,9 @@
 
 - Fixed a bug where creating a Microsoft Graph import configuration ignored the selected grant.
 
+- Fixed a bug where Microsoft 365 calendar results showed the start time in UTC instead of local
+  time.
+
 - LDAP group-based imports no longer crash if attempting to import managers and a managed group
   has no imported members. The manager position for that group is skipped instead.
 

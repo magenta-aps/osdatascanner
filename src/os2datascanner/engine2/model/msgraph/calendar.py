@@ -4,8 +4,8 @@
 # obtain one at http://mozilla.org/MPL/2.0/.
 
 from io import BytesIO
-import pytz
 from contextlib import contextmanager
+from zoneinfo import ZoneInfo
 from dateutil.parser import isoparse, parse
 from requests import HTTPError
 
@@ -186,10 +186,9 @@ class MSGraphCalendarEventHandle(Handle):
     @property
     def start(self):
         if self._start:
-            date = parse(self._start["dateTime"])
-            tz = pytz.timezone(self._start["timeZone"])
-            tz.localize(date)
-            return date.strftime('%H:%M %-d/%-m/%y')
+            date = parse(self._start["dateTime"]).replace(
+                    tzinfo=ZoneInfo(self._start["timeZone"]))
+            return date.astimezone().strftime('%H:%M %-d/%-m/%y')
         else:
             return "Date NaN"
 
