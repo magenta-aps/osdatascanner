@@ -527,6 +527,37 @@ class TestKeycloakImport:
         assert Position.managers.filter(
             account=account, unit=unit).exists() is False, "manager not removed"
 
+    def test_manager_of_group_without_members(self, TEST_CORP, test_org):
+        """A managed group with no imported members should not abort the import."""
+
+        # Arrange
+        empty_group_dn = "CN=Empty Group,O=Test Corp."
+        importer = keycloak_actions.KeycloakImporter(None)
+        importer.org = test_org
+        importer.account_manager_positions = {
+            TEST_CORP[0]["attributes"]["LDAP_ENTRY_DN"][0]: [
+                TEST_CORP[0]["attributes"]["group_dn"],
+                empty_group_dn,
+            ]
+        }
+
+        # Act
+        importer.perform_import_raw(
+            TEST_CORP,
+            keycloak_actions.keycloak_group_dn_selector,
+            do_manager_import=True
+        )
+
+        # Assert
+        account = Account.objects.get(uuid=TEST_CORP[0]["id"])
+        managers = Position.managers.filter(account=account)
+
+        assert not OrganizationalUnit.objects.filter(imported_id=empty_group_dn).exists()
+        assert managers.count() == 1, "expected exactly one manager position"
+        assert managers.filter(
+            unit__imported_id=TEST_CORP[0]["attributes"]["group_dn"]
+        ).exists(), "manager position on the populated group not imported"
+
     def test_change_ou(self, TEST_CORP, test_org, basic_scanner, basic_scanstatus):
         """When a user is moved between ou's, they should still be imported as the same user.
         They shouldn't be deleted and recreated, as this also deletes CoveredAccounts etc."""

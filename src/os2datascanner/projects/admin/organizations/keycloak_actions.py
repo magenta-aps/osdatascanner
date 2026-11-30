@@ -194,8 +194,21 @@ class KeycloakImporter:
         if do_manager_import:
             for acc in self.accounts.values():
                 ou_dns = self.account_manager_positions.get(acc.distinguished_name, [])
-                # TODO: Find better way to escape dn
-                ous = {self.org_units[RDN.sequence_to_dn(RDN.dn_to_sequence(dn))] for dn in ou_dns}
+                ous = set()
+                for dn in ou_dns:
+                    # TODO: Find better way to escape dn
+                    normalised_dn = RDN.sequence_to_dn(RDN.dn_to_sequence(dn))
+                    # The OU tree is built from members, so a managed group with no
+                    # members in import scope never becomes an OU
+                    match self.org_units.get(normalised_dn):
+                        case OrganizationalUnit() as ou:
+                            ous.add(ou)
+                        case None:
+                            logger.warning(
+                                "Skipping manager position for group without imported members",
+                                manager=acc.distinguished_name,
+                                group_dn=dn,
+                            )
                 for ou in ous:
                     if not Position.managers.filter(account=acc, imported=True, unit=ou).exists():
                         position = Position(
