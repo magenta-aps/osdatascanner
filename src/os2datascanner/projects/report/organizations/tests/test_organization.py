@@ -7,6 +7,7 @@ import pytest
 
 from .utilities import make_matched_document_reports_for
 from ...reportapp.models.documentreport import DocumentReport
+from ..models import Organization
 
 
 @pytest.mark.django_db
@@ -51,3 +52,13 @@ class TestOrganization:
             report.save()
 
         assert olsenbanden_organization.false_positive_rate == rate
+
+    def test_save_generates_slug(self):
+        organization = Organization.objects.create(name="Baldur's Gate")
+
+        assert organization.slug == "baldurs-gate"
+
+    def test_save_keeps_synced_slug(self):
+        organization = Organization.objects.create(name="Baldur's Gate", slug="flaming-fist")
+
+        assert organization.slug == "flaming-fist"
