@@ -101,6 +101,13 @@ def message_received(  # noqa: CCR001
         if should_abort and should_abort():
             return
 
+        required = conversion.progress.rule.split()[0].operates_on
+        if required is OutputType.AlwaysTrue:
+            # Rule.try_match supplies this representation itself, and getting
+            # it reads nothing, so skip opening the object trying to find its type etc.
+            yield from emit_representation(conversion, True)
+            return
+
         # Make the worker's abort check reachable from deep converters (like OCR)
         # without adding a parameter to every function in between.
         # The callable is wired in by worker.convert(); it returns True when an
@@ -108,7 +115,6 @@ def message_received(  # noqa: CCR001
         token = current_abort_check.set(should_abort)
         try:
             resource = conversion.handle.follow(sm)
-            required = conversion.progress.rule.split()[0].operates_on
 
             if coordinate:
                 match deduplication.plan_conversion(

@@ -6,15 +6,9 @@
 import pytest
 
 from os2datascanner.engine2.model.file import FilesystemHandle, FilesystemSource
-from os2datascanner.engine2.model._staging.sbsysdb import (
-        SBSYSDBSource, SBSYSDBHandles, SBSYSDBSources, find_case_handle)
-
-
-@pytest.fixture
-def sbsys_source():
-    return SBSYSDBSource(
-            "sbsys-db-host", 1433, "SbSysNetDrift", "sa", "hunter2",
-            reflect_tables=None, base_weblink=None)
+from os2datascanner.engine2.model._staging.sbsysdb import (SBSYSDBHandles,
+                                                           SBSYSDBSources,
+                                                           find_case_handle)
 
 
 @pytest.fixture

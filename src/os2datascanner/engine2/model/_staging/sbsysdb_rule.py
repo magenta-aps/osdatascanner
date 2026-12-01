@@ -6,6 +6,7 @@
 from enum import Enum
 import operator
 from functools import partial
+from typing import override
 
 from sqlalchemy.sql.expression import func as sql_func
 from sqlalchemy.types import String
@@ -185,3 +186,31 @@ class SBSYSDBRule(SimpleRule):
             "op": obj["operator"],
             "value": obj["value"],
         }
+
+
+@Rule.register_class
+class SBSYSDBQueryRule(SimpleRule):
+    """Whether a case satisfies its source's database query. The source has
+    already run that query, so this rule only ever stands in for a case it
+    didn't return, and never matches. It operates on AlwaysTrue, whose
+    conversion never touches the resource, because there is no row to read."""
+
+    type_label = "sbsys-db-query"
+    operates_on = OutputType.AlwaysTrue
+
+    @property
+    @override
+    def presentation_raw(self):
+        # Don't get confused - this is what it would mean if this rule's predicate held.
+        # I.e. match could output something that results in matched=True,
+        # but it never does, the method just has to be implemented.
+        return _("is returned by the database query")
+
+    @override
+    def match(self, content):
+        # This is the verdict, that's going to provide matched=False.
+        yield from ()
+
+    @override
+    def to_json_object(self):
+        return super().to_json_object()

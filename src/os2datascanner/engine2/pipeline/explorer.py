@@ -72,15 +72,27 @@ def message_received(  # noqa: CCR001
     log = logger.bind(scan_tag=message.scan_tag)
 
     handle_iterator = message.source.handles(sm, rule=progress.rule)
+    # Now - and not before the handles() call above - replace the source with its "origin"
+    # f.e. we could have an SBSYSDBCheckupSource here, but need an SBSYSDBSource.
+    # For most types, this is a noop though, and it just returns self (the Source).
+    message = messages.replace(message, source=message.source.origin_source)
     try:
         for handle in handle_iterator:
-            if isinstance(handle, tuple) and handle[1]:
-                # We were able to construct a Handle for something that
-                # exists, but then something unexpected (that we can tie to
-                # that specific Handle) went wrong. Send a problem message
-                yield from process_exploration_error(message, *handle)
-                error_count += 1
-                continue
+            match handle:
+                case (handle, Exception() as ex):
+                    # We were able to construct a Handle for something that
+                    # exists, but then something unexpected (that we can tie
+                    # to that specific Handle) went wrong. Send a problem
+                    # message
+                    yield from process_exploration_error(message, handle, ex)
+                    error_count += 1
+                    continue
+                case (handle, messages.ProgressFragment() as conclusion):
+                    # Source has already evaluated (part of) the rule for
+                    # this Handle, so later stages carry on from its conclusion
+                    handle_progress = conclusion
+                case _:
+                    handle_progress = progress
 
             # Check if the handle should be excluded.
             if not is_handle_relevant(handle, message.filter_rule):
@@ -94,7 +106,7 @@ def message_received(  # noqa: CCR001
                 yield messages.ConversionMessage(
                         scan_spec=message,
                         handle=handle,
-                        progress=progress)
+                        progress=handle_progress)
                 handle_count += 1
                 # Count it now that it is out, and never before. This message is
                 # published after the ConversionMessage of the object it counts.

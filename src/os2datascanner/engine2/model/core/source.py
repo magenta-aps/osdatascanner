@@ -97,6 +97,14 @@ class Source(TypePropertyEquality, JSONSerialisable):
         finds."""
         return False
 
+    @property
+    def origin_source(self) -> "Source":
+        """The Source that pipeline stages after exploration should see as the
+        origin of the Handles this Source yields. Normally that's *this* Source,
+        but a Source that only steers exploration of another one can hand that
+        one on instead, so that every later message doesn't carry it."""
+        return self
+
     __mime_handlers = {}
 
     @staticmethod

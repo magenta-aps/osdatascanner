@@ -6,6 +6,8 @@
 import pytest
 from io import BytesIO
 from requests.models import Response
+
+from os2datascanner.engine2.model._staging.sbsysdb import SBSYSDBSource
 from os2datascanner.engine2.model.core.utilities import SourceManager
 from os2datascanner.engine2.pipeline.utilities import deduplication
 
@@ -100,3 +102,12 @@ class MockGraphCaller:
                 ]
 
         return None
+
+
+# SBSYS
+
+@pytest.fixture
+def sbsys_source():
+    return SBSYSDBSource(
+            "sbsys-db-host", 1433, "SbSysNetDrift", "sa", "hunter2",
+            reflect_tables=None, base_weblink=None)
