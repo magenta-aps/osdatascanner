@@ -3,6 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, you can
 # obtain one at http://mozilla.org/MPL/2.0/.
 
+from typing import override
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from django.conf import settings
@@ -103,6 +105,7 @@ class SBSYSDBScanner(Scanner):
             case _:
                 raise ValueError
 
+    @override
     def generate_sources(self):
         if not self.grant:
             raise ValueError
@@ -165,6 +168,13 @@ class SBSYSDBScanner(Scanner):
                 rule=AndRule.make(
                         *user_filter_rule,
                         spec_template.rule))
+
+    @override
+    def _make_checkup_source(self, handles):
+        # A Case can't be scanned without the database row that exploration
+        # attaches to it, so have the explorer get all their rows
+        source, = self.generate_sources()
+        return sbsysdb.SBSYSDBCheckupSource(source, handles)
 
     class Meta:
         verbose_name = _("SBSYS scanner")
