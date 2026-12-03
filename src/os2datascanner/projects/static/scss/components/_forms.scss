@@ -1638,11 +1638,20 @@ input[type="file"]::file-selector-button:hover {
 
       &__option {
         @include layout-vertical(0.5rem);
+
+        input[type="radio"]:focus-visible {
+          outline: revert;
+        }
       }
 
       &__nested {
         // So "Clear" is placed against the whole option, on the radio's row:
         position: static;
+
+        // The search inside the field has the focus, not the field itself:
+        .select2-container--focus .select2-selection--multiple {
+          box-shadow: var(--box-shadow-focus);
+        }
 
         &:not(:has(.errorlist)) {
           margin-left: 19px; // Align the select field with the radio label.
