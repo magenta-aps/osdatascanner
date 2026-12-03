@@ -54,6 +54,11 @@
 - Fixed Webscanner skipping files that the site serves from one of its own subdomains, such as a
   CDN (e.g. `www.example.com/media/doc.pdf` redirecting to `cdn.example.com/media/doc.pdf`).
 
+- Fixed the OU field in the SBSYS scanner form so that it now:
+  - Selects all child-units when a parent-unit is selected.
+  - Can be used with keyboard.
+  - Shows units in a tree structure.
+
 ## Version 3.34.1 10th November 2026
 
 "Wrong Bird"

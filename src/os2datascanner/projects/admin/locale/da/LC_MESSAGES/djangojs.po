@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 14:03+0100\n"
+"POT-Creation-Date: 2026-12-03 13:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,8 +58,16 @@ msgid "No file chosen"
 msgstr "Ingen valgt fil"
 
 #: dist/js/forms/select2.js js/forms/select2.js
+msgid "partly selected"
+msgstr "delvist valgt"
+
+#: dist/js/forms/select2.js js/forms/select2.js
 msgid "No results found"
 msgstr "Ingen resultater fundet"
+
+#: dist/js/forms/select2.js js/forms/select2.js
+msgid "Deselect all"
+msgstr "Fravælg alle"
 
 #: dist/js/forms/select2.js js/forms/select2.js
 msgid "Search..."
