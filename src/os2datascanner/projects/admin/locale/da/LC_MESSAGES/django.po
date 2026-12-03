@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 16:19+0100\n"
+"POT-Creation-Date: 2026-11-25 10:33+0100\n"
 "PO-Revision-Date: 2021-08-07 09:10+0200\n"
 "Last-Translator: Magenta Aps\n"
 "Language-Team: 2. sal\n"
@@ -422,12 +422,12 @@ msgstr "Dropboxscanner"
 
 #: adminapp/models/scannerjobs/exchangecalendarscanner.py
 #: adminapp/models/scannerjobs/exchangescanner.py
-#: adminapp/models/scannerjobs/msgraph.py
+#: adminapp/models/scannerjobs/msgraph.py organizations/grant_utils.py
 msgid "Graph grant"
 msgstr "Graph bevilling"
 
 #: adminapp/models/scannerjobs/exchangecalendarscanner.py
-#: adminapp/models/scannerjobs/exchangescanner.py
+#: adminapp/models/scannerjobs/exchangescanner.py organizations/grant_utils.py
 msgid "EWS grant"
 msgstr "EWS bevilling"
 
@@ -505,7 +505,7 @@ msgstr ""
 "alle mapper under det givne UNC er brugernes hjemmemapper: deres ejere har "
 "ansvar for alt, der ligger derinde, uanset hvad filsystemet ellers må sige"
 
-#: adminapp/models/scannerjobs/filescanner.py
+#: adminapp/models/scannerjobs/filescanner.py organizations/grant_utils.py
 msgid "SMB grant"
 msgstr "SMB bevilling"
 
@@ -4468,6 +4468,14 @@ msgid "Deletion settings"
 msgstr "Indstillinger for sletning"
 
 #: organizations/grant_utils.py
+msgid "Google API grant"
+msgstr "Google API bevilling"
+
+#: organizations/grant_utils.py
+msgid "service account"
+msgstr "servicekonto"
+
+#: organizations/grant_utils.py
 msgid "SMB grants"
 msgstr "SMB bevillinger"
 
@@ -4482,6 +4490,10 @@ msgstr "Graph bevillinger"
 #: organizations/grant_utils.py
 msgid "Google API grants"
 msgstr "Google API bevillinger"
+
+#: organizations/grant_utils.py
+msgid "service accounts"
+msgstr "servicekonti"
 
 #: organizations/keycloak_actions.py
 #, python-brace-format
@@ -5221,10 +5233,6 @@ msgstr ""
 "Du mangler muligvis konfigurationer relateret til organisatorisk struktur, "
 "tilladelse af SSO initieret brugeroprettelse eller at slå Keycloak til."
 
-#: organizations/utils.py
-msgid "Account not found."
-msgstr "Konto ikke fundet."
-
 #: organizations/views/account_views.py
 msgid "Alias created!"
 msgstr "Alias oprettet!"
@@ -5284,6 +5292,10 @@ msgstr "OSdatascanner bruger attribut"
 #: organizations/views/keycloak_sso_views.py
 msgid "Claim attribute"
 msgstr "Claim attribut"
+
+#: organizations/views/mixins.py
+msgid "Account not found."
+msgstr "Konto ikke fundet."
 
 #: organizations/views/msgraph_views.py
 msgid "Client secret"
