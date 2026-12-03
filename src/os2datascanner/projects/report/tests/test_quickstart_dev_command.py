@@ -7,13 +7,14 @@ import pytest
 import re
 
 from django.core.management import call_command
-from django.contrib.auth import get_user_model
+
+from os2datascanner.projects.report.organizations.models import Account
 
 
 @pytest.fixture
-def existing_user():
-    user = get_user_model().objects.create_superuser("dev", "dev")
-    return user
+def existing_user(olsenbanden_organization):
+    return Account.objects.create(
+        username="dev", is_superuser=True, organization=olsenbanden_organization).user
 
 
 @pytest.fixture
@@ -48,13 +49,27 @@ class TestQuickstartDevCommand:
         'is_staff'-flag to True."""
 
         call_command("quickstart_dev")
-        user = get_user_model().objects.get(username="dev")
-        assert user.is_staff
+        existing_user.refresh_from_db()
+        assert existing_user.is_staff
 
     def test_user_password(self, debug_setting_on, existing_user):
         """The command should find the user with username 'dev', and set the
         password to 'dev'."""
 
         call_command("quickstart_dev")
-        user = get_user_model().objects.get(username="dev")
-        assert user.check_password("dev")
+        existing_user.refresh_from_db()
+        assert existing_user.check_password("dev")
+
+    def test_user_in_multiple_organizations(
+            self, debug_setting_on, existing_user, marvel_organization):
+        """The command should configure every 'dev' user when the username
+        exists in several organizations."""
+        other_user = Account.objects.create(
+            username="dev", is_superuser=True, organization=marvel_organization).user
+
+        call_command("quickstart_dev")
+
+        for user in (existing_user, other_user):
+            user.refresh_from_db()
+            assert user.is_staff
+            assert user.check_password("dev")

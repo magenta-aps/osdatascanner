@@ -47,9 +47,11 @@ class CustomPasswordResetForm(PasswordResetForm):
             site_name = domain = domain_override
         for user in self.get_users(email):
             # Again, admin has no User.account - but report does.
-            user_email = getattr(getattr(user, 'account', None), 'email', user.email)
+            account = getattr(user, 'account', None)
+            user_email = getattr(account, 'email', user.email)
             context = {
                 "email": user_email,
+                "username": getattr(account, 'username', user.get_username()),
                 "domain": domain,
                 "site_name": site_name,
                 "uid": urlsafe_base64_encode(force_bytes(user.pk)),
@@ -70,6 +72,6 @@ class CustomPasswordResetForm(PasswordResetForm):
 
 class CustomPasswordResetView(PasswordResetView):
     form_class = CustomPasswordResetForm
-    email_template_name = "registration/password_reset_email.html"
+    email_template_name = "components/feedback/password_reset_email.txt"
     html_email_template_name = "components/feedback/password_reset_email.html"
     subject_template_name = "registration/password_reset_subject.txt"

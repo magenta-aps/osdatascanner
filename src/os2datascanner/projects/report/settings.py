@@ -126,7 +126,10 @@ structlog.configure(
 
 @receiver(signals.bind_extra_request_metadata)
 def structlog_extra_binds(request, logger, **kwargs):
-    structlog.contextvars.bind_contextvars(user=request.user.username)
+    # A User with an Account has the Account's pk as username
+    account = getattr(request.user, "account", None)
+    structlog.contextvars.bind_contextvars(
+        user=getattr(account, "username", request.user.get_username()))
     # I don't think we've ever needed request_id, so to reduce noise: be gone
     structlog.contextvars.unbind_contextvars("request_id")
 

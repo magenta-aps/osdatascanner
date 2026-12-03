@@ -289,12 +289,25 @@ class TestAccount:
         annotated_egon = Account.objects.all().with_fp_ratio().get(pk=egon_account.pk)
         assert egon_account.false_positive_rate == annotated_egon.fp_ratio
 
+    @pytest.mark.django_db(transaction=True)
     def test_account_username_org_constraint(self, olsenbanden_organization, egon_account):
         with pytest.raises(IntegrityError):
             Account.objects.create(
                 username=egon_account.username,
                 organization=olsenbanden_organization
             )
+
+    @pytest.mark.django_db(transaction=True)
+    def test_failed_create_leaves_no_user(self, olsenbanden_organization, egon_account):
+        user_count = get_user_model().objects.count()
+
+        with pytest.raises(IntegrityError):
+            Account.objects.create(
+                username=egon_account.username,
+                organization=olsenbanden_organization
+            )
+
+        assert get_user_model().objects.count() == user_count
 
     def test_account_unhandled_results_equals_match_count(
             self, egon_email_alias, egon_account):
@@ -542,10 +555,20 @@ class TestUserAccountConnection:
 
         user = account.user
 
-        assert user.username == account.username
+        assert user.username == str(account.pk)
         assert user.first_name == account.first_name
         assert user.last_name == account.last_name
         assert user.is_superuser == account.is_superuser
+
+    def test_same_username_in_two_organizations(
+            self, olsenbanden_organization, marvel_organization):
+        egon = Account.objects.create(
+            username="egon", organization=olsenbanden_organization)
+        [other_egon] = Account.objects.bulk_create([
+            Account(username="egon", organization=marvel_organization)])
+
+        assert egon.user != other_egon.user
+        assert get_user_model().objects.filter(account__username="egon").count() == 2
 
     def test_create_empty_account_and_user(self, olsenbanden_organization):
         account = Account.objects.create(
@@ -574,11 +597,11 @@ class TestUserAccountConnection:
     #     assert getattr(user, field) == value
 
     def test_delete_user_with_account(self, egon_account):
-        username = egon_account.username
+        user_pk = egon_account.user.pk
 
         egon_account.delete()
 
-        assert not get_user_model().objects.filter(username=username).exists()
+        assert not get_user_model().objects.filter(pk=user_pk).exists()
 
     def test_bulk_create_account_and_user(self, olsenbanden_organization):
         accounts = Account.objects.bulk_create([
@@ -595,7 +618,7 @@ class TestUserAccountConnection:
 
         user = account.user
 
-        assert user.username == account.username
+        assert user.username == str(account.pk)
         assert user.first_name == account.first_name
         assert user.last_name == account.last_name
         assert user.is_superuser == account.is_superuser
@@ -619,7 +642,6 @@ class TestUserAccountConnection:
     @pytest.mark.parametrize('field,value', [
         ('first_name', 'Jan'),
         ('last_name', 'Egeland'),
-        ('username', 'super_muscle_pumping_crying_god'),
         ('is_superuser', True)
     ])
     def test_bulk_update_account_and_user(self, egon_account, field, value):
@@ -629,6 +651,15 @@ class TestUserAccountConnection:
 
         user = egon_account.user
         assert getattr(user, field) == value
+
+    def test_bulk_update_username_keeps_user(self, egon_account):
+        user = egon_account.user
+        egon_account.username = "super_muscle_pumping_crying_god"
+
+        Account.objects.bulk_update([egon_account], fields=["username"])
+
+        user.refresh_from_db()
+        assert user.username == str(egon_account.pk)
 
     def test_bulk_update_empty_account_and_user(self, olsenbanden_organization):
         account = Account.objects.create(

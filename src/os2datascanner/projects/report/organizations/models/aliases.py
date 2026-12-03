@@ -209,9 +209,7 @@ class AliasBulkSerializer(BaseBulkSerializer):
     def create(self, validated_data):
         aliases = [Alias(**alias_attrs) for alias_attrs in validated_data]
         for alias in aliases:
-            # TODO: Fishy; correct when User/Acc merged.
-            user_obj = User.objects.get(username=alias.account.username)
-            alias.user = user_obj
+            alias.user = alias.account.user
 
         return Alias.objects.bulk_create(aliases)
 

@@ -108,7 +108,7 @@ class Command(BaseCommand):
                                     style_func=self.style.SUCCESS)
                             elif notify_user:
                                 self.stdout.write(msg=f"Notifying user...\n"
-                                                  f" Username: {user.username}\n"
+                                                  f" Username: {user.account.username}\n"
                                                   f" PK: {notify_user} \n"
                                                   f" dry_run: {dry_run}",
                                                   style_func=self.style.SUCCESS)
@@ -182,7 +182,7 @@ class Command(BaseCommand):
         """
 
         context = self.shared_context.copy()
-        context["full_name"] = user.get_full_name() or user.username
+        context["full_name"] = user.get_full_name() or user.account.username
 
         user_results = user.account.get_report(Account.ReportType.RAW)
 
@@ -196,7 +196,8 @@ class Command(BaseCommand):
                 datasource_last_modified__lte=time_threshold)
 
         if not user_results.exists():
-            self.stdout.write(f"Nothing for user (username : {user.username}, pk : {user.pk})",
+            self.stdout.write(f"Nothing for user (username : {user.account.username},"
+                              f" pk : {user.pk})",
                               style_func=self.style.WARNING)
             return {}
 
@@ -255,20 +256,18 @@ class Command(BaseCommand):
         return msg
 
     def get_user_email(self, user):
-        account = Account.objects.filter(
-            username=user.username).first()
-
-        return account.email if account.email else user.email
+        return user.account.email or user.email
 
     def send_to_user(self, user, msg, dry_run=False):
         email = self.get_user_email(user)
+        username = user.account.username
         try:
             if not dry_run:
                 msg.send()
-            self.debug_message['successful_users'].append({str(user): email})
+            self.debug_message['successful_users'].append({username: email})
             self.debug_message['successful_amount_of_users'] += 1
         except Exception as ex:
             self.stdout.write(self.style.ERROR(
                 f'Exception occurred while trying to send an email: '
-                f'{ex} to user {user}'))
-            self.debug_message['unsuccessful_users'].append({str(user): email})
+                f'{ex} to user {username}'))
+            self.debug_message['unsuccessful_users'].append({username: email})

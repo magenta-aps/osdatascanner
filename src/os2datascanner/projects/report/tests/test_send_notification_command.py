@@ -56,6 +56,16 @@ class TestEmailNotification:
         self.call_command('--all-results', '--dry-run')
         assert True
 
+    def test_send_to_user_reports_account_username(self, send_notifications_command,
+                                                   egon_account):
+        msg = send_notifications_command.create_email_message(
+            None, None, send_notifications_command.shared_context, egon_account.user)
+
+        send_notifications_command.send_to_user(egon_account.user, msg, dry_run=True)
+
+        assert send_notifications_command.debug_message["successful_users"] == [
+            {egon_account.username: egon_account.email or egon_account.user.email}]
+
     def test_create_msg_without_image(self, send_notifications_command, egon_account):
         """ Asserts that a created email has the same properties,
              that we expect it to.

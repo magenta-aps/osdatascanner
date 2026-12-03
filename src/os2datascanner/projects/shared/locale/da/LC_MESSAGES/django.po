@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-30 15:06+0200\n"
+"POT-Creation-Date: 2026-11-26 09:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,6 +85,7 @@ msgid "Password reset"
 msgstr "Nulstil adgangskode"
 
 #: templates/components/feedback/password_reset_email.html
+#: templates/components/feedback/password_reset_email.txt
 #, python-format
 msgid ""
 "You're receiving this email because you requested a password reset for your "
@@ -94,18 +95,22 @@ msgstr ""
 "adgangskode til din bruger på %(site_name)s."
 
 #: templates/components/feedback/password_reset_email.html
+#: templates/components/feedback/password_reset_email.txt
 msgid "Please go to the following page and choose a new password:"
 msgstr "Gå venligst til følgende side og vælg en ny adgangskode:"
 
 #: templates/components/feedback/password_reset_email.html
+#: templates/components/feedback/password_reset_email.txt
 msgid "Your username, in case you've forgotten:"
 msgstr "Dit brugernavn er følgende, hvis du har glemt det:"
 
 #: templates/components/feedback/password_reset_email.html
+#: templates/components/feedback/password_reset_email.txt
 msgid "Thank you for using our site!"
 msgstr "Tak fordi du brugte vores side!"
 
 #: templates/components/feedback/password_reset_email.html
+#: templates/components/feedback/password_reset_email.txt
 msgid "Regards, the OSdatascanner team."
 msgstr "Mvh. OSdatascanner teamet."
 

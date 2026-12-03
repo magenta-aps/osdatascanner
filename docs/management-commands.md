@@ -255,6 +255,8 @@ The available arguments are:
 
 * `--username <username>`, `<username>` must be the same username used in the admin module
 * `--password <password>`, sets the password of the superadmins user
+* `--org-name <name>`, the Organization of the Account, required if several Organizations
+  have an Account called `<username>`
 
 
 ### `quickstart_dev`

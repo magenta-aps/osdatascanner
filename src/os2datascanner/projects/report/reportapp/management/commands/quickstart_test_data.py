@@ -8,7 +8,6 @@ from datetime import datetime
 from faker import Faker
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
-from django.contrib.auth.models import User
 
 from os2datascanner.core_organizational_structure.models.aliases import AliasType
 from os2datascanner.projects.report.reportapp.models.documentreport import DocumentReport
@@ -34,7 +33,8 @@ class Command(BaseCommand):
             '--org-name',
             type=str,
             help='The name of the organization to use. Required if more than '
-                 'one organization exists and --username is not provided.')
+                 'one organization exists and --username is not provided, or if '
+                 'several organizations have an Account called --username.')
 
     def handle(self, *args, **options):
         count = options['count']
@@ -142,19 +142,21 @@ class Command(BaseCommand):
                 f'Successfully created {count} DocumentReport objects.'))
 
     def _get_organization_and_alias(self, username, org_name):
-        user_alias = None
         if username:
+            accounts = Account.objects.filter(username=username)
+            if org_name:
+                accounts = accounts.filter(organization__name=org_name)
             try:
-                user = User.objects.get(username=username)
-                account = Account.objects.get(user=user)
-                user_alias = Alias.objects.filter(account=account).first()
-                if not user_alias:
-                    raise CommandError(f"No alias found for user '{username}'.")
-                return account.organization, user_alias
-            except User.DoesNotExist:
-                raise CommandError(f"User with username '{username}' not found.")
+                account = accounts.get()
             except Account.DoesNotExist:
-                raise CommandError(f"Account for user '{username}' not found.")
+                raise CommandError(f"Account with username '{username}' not found.")
+            except Account.MultipleObjectsReturned:
+                raise CommandError(f"Several organizations have an Account called '{username}'."
+                                   " Specify one with --org-name.")
+            user_alias = Alias.objects.filter(account=account).first()
+            if not user_alias:
+                raise CommandError(f"No alias found for user '{username}'.")
+            return account.organization, user_alias
 
         if org_name:
             try:

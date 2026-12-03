@@ -94,7 +94,7 @@ INSTALLED_APPS = [
 ]
 AUTHENTICATION_BACKENDS = [
     'os2datascanner.projects.report.reportapp.utils.OIDCAuthenticationBackend',
-    'django.contrib.auth.backends.ModelBackend',
+    'os2datascanner.projects.report.reportapp.utils.AccountModelBackend',
 ]
 
 # placeholder configs for DEVs. Keys must exist here if they should be read from
