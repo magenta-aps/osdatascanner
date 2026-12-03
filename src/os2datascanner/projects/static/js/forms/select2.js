@@ -13,9 +13,61 @@
       .not(".select2-hidden-accessible")
       .each(function () {
         const $dialog = $(this).closest("dialog");
+
+        // A select whose options have data-parent is shown as a tree:
+        const select = this;
+        const options = Array.from(select.options);
+        const isTree = options.some((option) => "parent" in option.dataset);
+        const optionOf = new Map(options.map((option) => [option.value, option]));
+        const children = new Map();
+        options.forEach((option) => {
+          const parent = option.dataset.parent || "";
+          children.set(parent, [...(children.get(parent) || []), option]);
+        });
+        const childrenOf = (value) => children.get(value) || [];
+        const below = (value) => childrenOf(value)
+          .flatMap((option) => [option, ...below(option.value)]);
+        const above = (value) => {
+          const parent = optionOf.get(optionOf.get(value).dataset.parent);
+          return parent ? [parent, ...above(parent.value)] : [];
+        };
+        const expanded = new Set();
+        const isCollapsed = (value) => above(value).some((parent) => !expanded.has(parent.value));
+        const isSearching = () => Boolean($(select).data("select2").$container[0]
+          .querySelector(".select2-search__field").value.trim());
+        const showState = (li) => {
+          const { value } = li.dataset;
+          // A search shows every match, also those in closed levels. Rows that aren't shown go
+          // without aria-selected, as select2's arrow keys move through every row that has it:
+          const hidden = isCollapsed(value) && !isSearching();
+          if (hidden) {
+            li.removeAttribute("aria-selected");
+          } else {
+            li.setAttribute("aria-selected", optionOf.get(value).selected);
+          }
+          li.classList.toggle("select2-results__option--collapsed", hidden);
+          li.classList.toggle("select2-results__option--expanded", expanded.has(value));
+        };
+        // select2 only updates the option that was clicked, so the rest are updated here:
+        const refreshTree = () => {
+          $(select).data("select2").$dropdown[0]
+            .querySelectorAll(".select2-results__option[data-value]")
+            .forEach((li) => showState(li));
+        };
+        const toggleBranch = (value) => {
+          if (expanded.has(value)) {
+            expanded.delete(value);
+          } else {
+            expanded.add(value);
+          }
+          refreshTree();
+        };
+
         $(this).select2({
           // Inside a modal, the dropdown has to be part of the <dialog>, or the modal covers it:
           ...($dialog.length ? { dropdownParent: $dialog } : {}),
+          // In a tree, several units are usually chosen in one go:
+          ...(isTree ? { closeOnSelect: false } : {}),
           // A select marked data-selected-first lists its choice first:
           ...("selectedFirst" in this.dataset ? {
             sorter: (results) => [
@@ -27,6 +79,32 @@
           templateResult: (data, container) => {
             if (isAction(data)) {
               container.classList.add("select2-results__option--action");
+            }
+            if (isTree && data.element instanceof HTMLOptionElement) {
+              const { value, dataset } = data.element;
+
+              const toggle = document.createElement("span");
+              toggle.className = "select2-results__tree-toggle";
+              if (childrenOf(value).length) {
+                toggle.classList.add("select2-results__tree-toggle--branch");
+                toggle.addEventListener("mouseup", (e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  toggleBranch(value);
+                });
+              }
+
+              const check = document.createElement("span");
+              check.className = "select2-results__tree-check";
+
+              const label = document.createElement("span");
+              label.className = "select2-results__tree-label";
+              label.style.paddingInlineStart = `${Number(dataset.depth || 0) * 0.75}rem`;
+              label.append(toggle, check, data.text);
+
+              container.dataset.value = value;
+              showState(container);
+              return label;
             }
             return data.text;
           },
@@ -115,6 +193,89 @@
           inst.$dropdown[0]
             .querySelector(".select2-dropdown")
             .classList.add("select2-dropdown--single");
+        }
+
+        if (isTree) {
+          inst.$dropdown[0]
+            .querySelector(".select2-dropdown")
+            .classList.add("select2-dropdown--tree");
+
+          // Enter chooses or removes the highlighted option like a click, before select2's Enter, which
+          // only chooses. Without a search, → and ← open and close the highlighted level:
+          inst.$container[0].addEventListener("keydown", (e) => {
+            const highlighted = inst.$dropdown[0]
+              .querySelector(".select2-results__option--highlighted");
+            if (!inst.isOpen() || !highlighted) {
+              return;
+            }
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              inst.trigger("results:toggle", {});
+              return;
+            }
+            const { value } = highlighted.dataset;
+            if (["ArrowRight", "ArrowLeft"].includes(e.key) && !e.target.value &&
+              childrenOf(value).length && expanded.has(value) === (e.key === "ArrowLeft")) {
+              e.preventDefault();
+              toggleBranch(value);
+            }
+          }, true);
+
+          // select2 searches again on keyups its keydown didn't handle, resetting the highlight or
+          // opening the list. These keys never change the search:
+          inst.$container[0].addEventListener("keyup", (e) => {
+            if (["Enter", "ArrowRight", "ArrowLeft"].includes(e.key)) {
+              e.stopPropagation();
+            }
+          }, true);
+
+          // A "Clear" button instead of select2's own, which can't be reached by keyboard:
+          const clear = document.createElement("button");
+          clear.type = "button";
+          clear.className = "button button--transparent-button select2-unselect-all";
+          clear.textContent = gettext("Deselect all");
+          clear.addEventListener("click", () => {
+            options.forEach((option) => {
+              option.selected = false;
+            });
+            $(select).trigger("change.select2");
+            refreshTree();
+            const search = inst.$container[0].querySelector(".select2-search__field");
+            search.placeholder = gettext("Search...");
+            search.focus();
+          });
+          inst.$container[0].before(clear);
+          const showClear = () => {
+            clear.hidden = !options.some((option) => option.selected);
+            clear.disabled = select.disabled;
+          };
+          $(select).on("change.select2", showClear);
+          inst.on("enable", showClear);
+          inst.on("disable", showClear);
+          showClear();
+
+          // Choosing an option also chooses (and shows) the ones below it:
+          $(select).on("select2:select", (e) => {
+            const { id } = e.params.data;
+            below(id).forEach((option) => {
+              option.selected = true;
+            });
+            [id, ...below(id).map((option) => option.value)]
+              .filter((value) => childrenOf(value).length)
+              .forEach((value) => expanded.add(value));
+            $(select).trigger("change.select2");
+            refreshTree();
+          });
+
+          $(select).on("select2:unselect", (e) => {
+            const { id } = e.params.data;
+            below(id).forEach((option) => {
+              option.selected = false;
+            });
+            $(select).trigger("change.select2");
+            refreshTree();
+          });
         }
 
         // Remove old classes so each dropdown opening picks a direction with a fresh assessment:
