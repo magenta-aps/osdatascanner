@@ -113,6 +113,22 @@ class RemediatorSelectMultipleWidget(forms.SelectMultiple):
         return context
 
 
+class OrgUnitSelectMultipleWidget(forms.SelectMultiple):
+    """Select multiple for organizational units, whose options carry their parent and depth."""
+
+    def __init__(self, *args, **kwargs):
+        # Set by ScanScopeMixin: {unit pk: (parent pk, depth)}
+        self.tree = {}
+        super().__init__(*args, **kwargs)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        parent, depth = self.tree.get(str(value), ("", 0))
+        option["attrs"]["data-parent"] = parent
+        option["attrs"]["data-depth"] = depth
+        return option
+
+
 class GrantSelectWidget(forms.Select):
     """A select2-based grant dropdown whose list ends with a "Create new …" action, opening the
     create-grant modal, if the user has the permission to create grants. create_url, can_add,
@@ -226,7 +242,33 @@ class ScanScopeMixin(forms.Form):
 
         # Inject BoundField so widget template can render org_units inline.
         if "org_units" in self.fields:
+            self.fields["org_units"].queryset = self.fields["org_units"].queryset.filter(
+                hidden=False)
+            self._setup_org_unit_tree(self.fields["org_units"])
             self.fields["scan_scope_mode"].widget.org_units_bound_field = self["org_units"]
+
+    @staticmethod
+    def _setup_org_unit_tree(field):
+        """Orders the units as a tree and gives the widget each unit's parent and depth."""
+        units = list(field.queryset)
+        pks = {unit.pk for unit in units}
+        children = {}
+        for unit in units:
+            parent = unit.parent_id if unit.parent_id in pks else None
+            children.setdefault(parent, []).append(unit)
+
+        widget = OrgUnitSelectMultipleWidget(attrs=field.widget.attrs)
+        ordered = []
+
+        def add(parent, depth):
+            for unit in children.get(parent, []):
+                ordered.append((unit.pk, str(unit)))
+                widget.tree[str(unit.pk)] = (str(parent) if parent else "", depth)
+                add(unit.pk, depth + 1)
+
+        add(None, 0)
+        field.widget = widget
+        field.choices = ordered
 
     field_order = ["scan_scope_mode", "scan_entire_org"]
 
