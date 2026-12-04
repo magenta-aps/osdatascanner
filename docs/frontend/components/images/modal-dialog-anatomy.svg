@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc"
+     font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">Anatomy of the modal dialog</title>
+  <desc id="desc">The grant modal with numbered markers: 1 container, 2 header, 3 title, 4 close button, 5 subtitle, 6 body, 7 footer, 8 cancel button, 9 action button, 10 backdrop.</desc>
+
+  <!-- 10: Backdrop -->
+  <rect width="960" height="550" fill="#dcdee1"/>
+
+  <!-- 1: Container -->
+  <rect x="160" y="80" width="640" height="387" rx="20" fill="#fff"/>
+
+  <!-- Header: title, close button, subtitle -->
+  <text x="192" y="135" font-size="24" font-weight="700" fill="#222">Opret bevilling</text>
+  <g stroke="#21759c" stroke-width="2.2" stroke-linecap="round">
+    <line x1="749" y1="119" x2="763" y2="133"/>
+    <line x1="763" y1="119" x2="749" y2="133"/>
+  </g>
+  <text x="192" y="181" font-size="16" fill="#222">SMB Service Account</text>
+
+  <!-- Body: example form fields -->
+  <text x="192" y="229" font-size="12" fill="#222">Brugernavn *</text>
+  <rect x="192" y="238" width="576" height="42" rx="2" fill="#fff" stroke="#d0d5dd"/>
+  <text x="192" y="308" font-size="12" fill="#222">Adgangskode</text>
+  <rect x="192" y="317" width="576" height="42" rx="2" fill="#fff" stroke="#d0d5dd"/>
+
+  <!-- Footer: cancel and action buttons -->
+  <rect x="192" y="391" width="280" height="44" rx="4" fill="#fff" stroke="#cbd5e2" stroke-width="1.5"/>
+  <text x="332" y="419" font-size="16" font-weight="600" fill="#21759c" text-anchor="middle">Annullér</text>
+  <rect x="488" y="391" width="280" height="44" rx="4" fill="#21759c"/>
+  <text x="628" y="419" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">Opret</text>
+
+  <!-- Regions: 2 header, 6 body, 7 footer -->
+  <g fill="none" stroke="#3f4651" stroke-width="1.25" stroke-dasharray="5 4" opacity="0.85">
+    <rect x="186" y="106" width="588" height="85" rx="4"/>
+    <rect x="186" y="211" width="588" height="154" rx="4"/>
+    <rect x="186" y="385" width="588" height="56" rx="4"/>
+  </g>
+
+  <!-- Leader lines -->
+  <g fill="none" stroke="#3f4651" stroke-width="1.5">
+    <path d="M122 100 H160"/>
+    <path d="M122 148 H186"/>
+    <path d="M290 52 V114"/>
+    <path d="M756 52 V114"/>
+    <path d="M838 175 H370"/>
+    <path d="M122 288 H186"/>
+    <path d="M122 413 H186"/>
+    <path d="M332 498 V437"/>
+    <path d="M628 498 V437"/>
+  </g>
+  <g fill="#3f4651">
+    <circle cx="160" cy="100" r="3"/>
+    <circle cx="186" cy="148" r="3"/>
+    <circle cx="290" cy="114" r="3"/>
+    <circle cx="756" cy="114" r="3"/>
+    <circle cx="370" cy="175" r="3"/>
+    <circle cx="186" cy="288" r="3"/>
+    <circle cx="186" cy="413" r="3"/>
+    <circle cx="332" cy="437" r="3"/>
+    <circle cx="628" cy="437" r="3"/>
+  </g>
+
+  <!-- Markers -->
+  <g fill="#3f4651">
+    <circle cx="110" cy="100" r="12"/>
+    <circle cx="110" cy="148" r="12"/>
+    <circle cx="290" cy="40" r="12"/>
+    <circle cx="756" cy="40" r="12"/>
+    <circle cx="850" cy="175" r="12"/>
+    <circle cx="110" cy="288" r="12"/>
+    <circle cx="110" cy="413" r="12"/>
+    <circle cx="332" cy="510" r="12"/>
+    <circle cx="628" cy="510" r="12"/>
+    <circle cx="880" cy="510" r="12"/>
+  </g>
+  <g fill="#fff" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="110" y="104.5">1</text>
+    <text x="110" y="152.5">2</text>
+    <text x="290" y="44.5">3</text>
+    <text x="756" y="44.5">4</text>
+    <text x="850" y="179.5">5</text>
+    <text x="110" y="292.5">6</text>
+    <text x="110" y="417.5">7</text>
+    <text x="332" y="514.5">8</text>
+    <text x="628" y="514.5">9</text>
+    <text x="880" y="514.5">10</text>
+  </g>
+</svg>

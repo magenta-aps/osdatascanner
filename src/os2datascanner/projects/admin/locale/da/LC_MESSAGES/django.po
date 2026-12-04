@@ -4589,10 +4589,6 @@ msgid "%(shown)s of %(total)s shown"
 msgstr "%(shown)s af %(total)s vises"
 
 #: organizations/templates/components/modals/manage_shared_access.html
-msgid "close"
-msgstr "luk"
-
-#: organizations/templates/components/modals/manage_shared_access.html
 msgid "save"
 msgstr "gem"
 
@@ -4602,9 +4598,8 @@ msgid "create grant"
 msgstr "opret bevilling"
 
 #: organizations/templates/components/modals/modal__create-grant.html
-#: organizations/templates/grants/grant_update.html
-msgid "save Grant"
-msgstr "gem bevilling"
+msgid "create"
+msgstr "opret"
 
 #: organizations/templates/components/uni_dpo_dropdown.html
 msgid "Add universal DPO"
@@ -4655,6 +4650,10 @@ msgstr ""
 #: organizations/templates/organizations/grants_list.html
 msgid "edit grant"
 msgstr "redigér bevillinger"
+
+#: organizations/templates/grants/grant_update.html
+msgid "save Grant"
+msgstr "gem bevilling"
 
 #: organizations/templates/grants/graphgrant_update.html
 msgid ""

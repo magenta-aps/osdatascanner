@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 10:39+0100\n"
+"POT-Creation-Date: 2026-11-24 14:10+0100\n"
 "Language: Danish\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -547,6 +547,10 @@ msgid "search"
 msgstr "søg"
 
 #: reportapp/templates/components/modals/modal__distribute-results.html
+msgid "search for scannerjob"
+msgstr "søg efter scannerjob"
+
+#: reportapp/templates/components/modals/modal__distribute-results.html
 msgid "Clear all selected scannerjobs."
 msgstr "Ryd alle valgte scannerjobs."
 
@@ -555,8 +559,8 @@ msgid "clear selected"
 msgstr "ryd valgte"
 
 #: reportapp/templates/components/modals/modal__distribute-results.html
-msgid "Select this scannerjob for release."
-msgstr "Markér dette scannerjob til frigivelse."
+msgid "scannerjobs to release"
+msgstr "scannerjobs der kan frigives"
 
 #: reportapp/templates/components/modals/modal__distribute-results.html
 msgid "Release results from the selected scannerjobs."

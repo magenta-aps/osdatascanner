@@ -8,16 +8,18 @@
 
   Required context vars:
     • modal_id     – id of the <dialog>, also used for its title's id.
-    • close_label  – aria-label and title for the close and cancel buttons.
+    • close_label  – aria-label and title for the close (✕) button, and title for the "Cancel"-button.
 
   Blocks:
     • modal_scripts        – extra scripts; use {{ block.super }} to keep modal-dialog.js
     • modal_attrs          – extra attributes on the <dialog>, e.g. data-open-on-load
     • modal_modifier       – modifier class, e.g. "modal-dialog--distribute"
     • modal_title          – the heading text
-    • modal_subtitle       – optional, e.g. <p class="header__subtitle">
+    • modal_subtitle       – optional plain text under the title (no block elements, it's placed inside a <p>)
     • modal_body           – the modal content
-    • modal_footer_actions – any button(s) besides the "Cancel"-button (e.g. the primary action)
+    • modal_action_label   – text of the action button (required)
+    • modal_action_attrs   – attributes on the action button, e.g. type="submit" form="{{ modal_id }}-form";
+                             replaces the default type="button", so include a type when overriding it
     • modal_cancel_label   – text of the "Cancel"-button, e.g. "Close"
 {% endcomment %}
 
@@ -49,7 +51,9 @@
         </button>
       </div>
 
-      {% block modal_subtitle %}{% endblock %}
+      {# djlint:off #}
+      <p class="header__subtitle">{% block modal_subtitle %}{% endblock %}</p>
+      {# djlint:on #}
     </div>
 
     <div class="modal-dialog__body">
@@ -59,17 +63,21 @@
     <div class="modal-dialog__footer">
       <button type="button"
               class="button button--modal-ui button--outline-button button--text-button"
-              aria-label="{{ close_label }}"
               title="{{ close_label }}"
               data-close-modal>
         <span>
           {% block modal_cancel_label %}
-            {% trans "cancel"|capfirst %}
+            {% trans "cancel"|capfirst context "modal dialog" %}
           {% endblock %}
         </span>
       </button>
 
-      {% block modal_footer_actions %}{% endblock %}
+      <button {% block modal_action_attrs %}type="button"{% endblock %}
+              class="button button--modal-ui button--cta-button button--text-button">
+        <span>
+          {% block modal_action_label %}{% endblock %}
+        </span>
+      </button>
     </div>
   </div>
 </dialog>

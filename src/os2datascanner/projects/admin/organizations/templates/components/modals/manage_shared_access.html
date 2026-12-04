@@ -8,7 +8,7 @@
   {% trans "administer access"|capfirst %}
 {% endblock %}
 
-{% block modal_subtitle %}<p class="header__subtitle">{{ shared_account.email }}</p>{% endblock %}
+{% block modal_subtitle %}{{ shared_account.email }}{% endblock %}
 
 {% block modal_body %}
   <form id="{{ modal_id }}-form"
@@ -80,14 +80,6 @@
   </form>
 {% endblock modal_body %}
 
-{% block modal_cancel_label %}
-  {% trans "close"|capfirst %}
-{% endblock %}
+{% block modal_action_attrs %}type="submit" form="{{ modal_id }}-form"{% endblock %}
 
-{% block modal_footer_actions %}
-  <button type="submit"
-          form="{{ modal_id }}-form"
-          class="button button--modal-ui button--cta-button button--text-button">
-    <span>{% trans "save"|capfirst %}</span>
-  </button>
-{% endblock modal_footer_actions %}
+  {% block modal_action_label %}{% trans "save"|capfirst %}{% endblock %}
