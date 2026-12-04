@@ -31,7 +31,10 @@
           const parent = optionOf.get(optionOf.get(value).dataset.parent);
           return parent ? [parent, ...above(parent.value)] : [];
         };
-        const expanded = new Set();
+        // The list opens down to the topmost chosen unit of each branch:
+        const expanded = new Set(options
+          .filter((option) => option.selected && !(optionOf.get(option.dataset.parent) || {}).selected)
+          .flatMap((option) => above(option.value).map((parent) => parent.value)));
         const isCollapsed = (value) => above(value).some((parent) => !expanded.has(parent.value));
         const isSearching = () => Boolean($(select).data("select2").$container[0]
           .querySelector(".select2-search__field").value.trim());
@@ -47,6 +50,8 @@
           }
           li.classList.toggle("select2-results__option--collapsed", hidden);
           li.classList.toggle("select2-results__option--expanded", expanded.has(value));
+          li.classList.toggle("select2-results__option--mixed",
+            below(value).some((unit) => unit.selected !== optionOf.get(value).selected));
         };
         // select2 only updates the option that was clicked, so the rest are updated here:
         const refreshTree = () => {
@@ -99,7 +104,7 @@
 
               const label = document.createElement("span");
               label.className = "select2-results__tree-label";
-              label.style.paddingInlineStart = `${Number(dataset.depth || 0) * 0.75}rem`;
+              label.style.paddingInlineStart = `${Number(dataset.depth || 0) * 1.25}rem`;
               label.append(toggle, check, data.text);
 
               container.dataset.value = value;
