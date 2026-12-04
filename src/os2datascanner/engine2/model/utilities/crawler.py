@@ -224,8 +224,10 @@ class WebCrawler(Crawler):
             if response.status_code == 405 or (
                     response.status_code == 200 and "content-type" not in response.headers):
                 # Either HEAD isn't supported, or it didn't say what the page is
-                # (RFC 9110 lets servers leave that out). GET will tell us
-                response = self.get(url)
+                # (RFC 9110 lets servers leave that out). GET will tell us. Unlike
+                # HEAD, requests' GET follows redirects by default, which would
+                # skip the redirect checks below
+                response = self.get(url, allow_redirects=False)
 
             if response.status_code == 200:
                 ct = response.headers.get(

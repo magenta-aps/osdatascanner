@@ -492,6 +492,9 @@ class HTTPTestRequestHandler(http.server.SimpleHTTPRequestHandler):
         host = self.headers.get("host")
         if self.path.startswith("/media/") and host.startswith("cdn."):
             self._cdn_content_response(with_body=False)
+        elif self.path.startswith("/media/nohead/"):
+            # a server that refuses HEAD, forcing the crawler's GET fallback
+            self._no_head_response()
         elif self.path.startswith("/media/"):
             self._cdn_redirect_response()
         elif self.path == "/video":
@@ -722,6 +725,30 @@ class Engine2HTTPExplorationTest(Engine2HTTPSetup, unittest.TestCase):
         url = "http://localhost:64346/media/doc.pdf"
 
         self.assertEqual(self._crawl(WebSource(url)), [url])
+
+    def test_redirect_to_own_subdomain_without_head_yields_original_url(self):
+        """The GET fallback for a server refusing HEAD treats a CDN redirect
+        like the HEAD path does"""
+        url = "http://localhost:64346/media/nohead/doc.pdf"
+
+        self.assertEqual(self._crawl(WebSource(url)), [url])
+
+    def test_redirect_to_excluded_subdomain_target_without_head_is_not_scanned(self):
+        source = WebSource(
+                "http://localhost:64346/media/nohead/private/doc.pdf",
+                exclude=["http://cdn.localhost:64346/media/nohead/private/"])
+
+        self.assertEqual(self._crawl(source), [])
+
+    def test_redirect_to_sibling_subdomain_without_head_is_not_scanned(self):
+        source = WebSource("http://intranet.localhost:64346/media/nohead/doc.pdf")
+
+        with resolve_any_to_localhost(), SourceManager() as sm:
+            [handle] = source.handles(sm)
+
+        self.assertEqual(
+                handle.presentation_url, "http://cdn.localhost:64346/media/nohead/doc.pdf")
+        self.assertNotIn(handle, source)
 
     def test_redirect_to_foreign_domain_is_not_scanned(self):
         """A redirect off the site produces only the (out-of-source) target"""
