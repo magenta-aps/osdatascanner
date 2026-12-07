@@ -119,7 +119,7 @@ class MassDeleteEWSCalendarView(BaseMassDeleteView):
 
 
 class DeleteMSGraphCalendarView(BaseDeleteView):
-    """View for deleting a MSGraph calendar event."""
+    """View for deleting an MSGraph calendar event."""
     delete_fn = staticmethod(try_msgraph_calendar_delete)
 
 
