@@ -119,6 +119,7 @@ class UpdateOrganizationView(PermissionRequiredMixin, RestrictedUpdateView):
         'dpo_value',
         'outlook_categorize_email_permission',
         'outlook_delete_email_permission',
+        'outlook_delete_calendar_permission',
         'onedrive_delete_permission',
         'smb_delete_permission',
         'exchange_delete_permission',
@@ -160,6 +161,9 @@ class UpdateOrganizationView(PermissionRequiredMixin, RestrictedUpdateView):
         if not settings.ENABLE_MSGRAPH_MAILSCAN:
             form.fields.pop('outlook_delete_email_permission', None)
             form.fields.pop('outlook_categorize_email_permission', None)
+
+        if not settings.ENABLE_MSGRAPH_CALENDARSCAN:
+            form.fields.pop('outlook_delete_calendar_permission', None)
 
         if not settings.ENABLE_MSGRAPH_FILESCAN:
             form.fields.pop('onedrive_delete_permission', None)
@@ -214,6 +218,7 @@ class UpdateOrganizationView(PermissionRequiredMixin, RestrictedUpdateView):
             "exchange_delete_permission",
             "exchange_calendar_delete_permission",
             "outlook_delete_email_permission",
+            "outlook_delete_calendar_permission",
             "onedrive_delete_permission",
             "gmail_delete_permission",
             "gdrive_delete_permission"

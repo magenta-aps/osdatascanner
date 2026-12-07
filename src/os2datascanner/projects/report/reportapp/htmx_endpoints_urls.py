@@ -15,7 +15,7 @@ from .views.delete_views import (
     DeleteEWSMailView, MassDeleteEWSMailView,
     DeleteGmailView, MassDeleteGmailView,
     DeleteGoogleDriveView, MassDeleteGoogleDriveView, DeleteEWSCalendarView,
-    MassDeleteEWSCalendarView)
+    MassDeleteEWSCalendarView, DeleteMSGraphCalendarView, MassDeleteMSGraphCalendarView)
 
 urlpatterns = [
     path('handle_match/<int:pk>/', HandleMatchView.as_view(), name='handle-match'),
@@ -37,6 +37,10 @@ urlpatterns = [
          name="delete-ews-calendar"),
     path('mass_delete_ews_calendar/', MassDeleteEWSCalendarView.as_view(),
          name="mass-delete-ews-calendar"),
+    path('delete_msgraph_calendar/<int:pk>', DeleteMSGraphCalendarView.as_view(),
+         name="delete-msgraph-calendar"),
+    path('mass_delete_msgraph_calendar/', MassDeleteMSGraphCalendarView.as_view(),
+         name="mass-delete-msgraph-calendar"),
     path('delete_gmail/<int:pk>', DeleteGmailView.as_view(), name="delete-gmail"),
     path('mass_delete_gmail/', MassDeleteGmailView.as_view(), name="mass-delete-gmail"),
     path('delete_gdrive/<int:pk>',

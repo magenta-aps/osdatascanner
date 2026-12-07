@@ -7,10 +7,16 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+import requests
 from django.core.exceptions import PermissionDenied
 from django.utils import translation
 
+from os2datascanner.engine2.model.msgraph.calendar import (
+    MSGraphCalendarAccountHandle, MSGraphCalendarAccountSource, MSGraphCalendarEventHandle,
+    MSGraphCalendarSource)
+from os2datascanner.engine2.model.msgraph.utilities import MSGraphSource
 from os2datascanner.engine2.model.smbc import SMBCSource, SMBCHandle
+from os2datascanner.engine2.pipeline.messages import MetadataMessage
 from os2datascanner.projects.grants.models.smbgrant import SMBGrant
 from os2datascanner.projects.report.reportapp.views.utilities import (
     msgraph_utilities, smb_utilities)
@@ -110,3 +116,49 @@ def test_smb_delete_continues_past_non_smb_result(
     ) == (False, "Target file is not on a Windows network drive")
     smb_report.refresh_from_db()
     assert smb_report.resolution_status == DocumentReport.ResolutionChoices.REMOVED
+
+
+@pytest.mark.django_db
+@translation.override("en")
+def test_msgraph_calendar_delete_refused_when_setting_off(egon_account, egon_email_alias):
+    create_reports_for(egon_email_alias, num=1, source_type="msgraph-calendar")
+
+    assert msgraph_utilities.try_msgraph_calendar_delete(
+        SimpleNamespace(user=egon_account.user),
+        list(DocumentReport.objects.values_list("pk", flat=True)),
+    ) == (False, "Function not enabled")
+
+
+@pytest.mark.django_db
+@translation.override("en")
+@pytest.mark.parametrize("status,removed", [(204, True), (404, True), (500, False)])
+def test_msgraph_calendar_delete_graph_responses(
+        monkeypatch, olsenbanden_organization, egon_account, egon_email_alias, status, removed):
+    olsenbanden_organization.outlook_delete_calendar_permission = True
+    olsenbanden_organization.save()
+    create_reports_for(egon_email_alias, num=1, source_type="msgraph-calendar")
+    report = DocumentReport.objects.get()
+    handle = MSGraphCalendarEventHandle(
+        MSGraphCalendarAccountSource(MSGraphCalendarAccountHandle(
+            MSGraphCalendarSource("client", "tenant", "secret"), "egon@olsenbanden.dk")),
+        "event-id", "Planning", "https://outlook.example/event", None)
+    report.raw_metadata = MetadataMessage(
+        scan_tag=report.scan_tag, handle=handle, metadata={}).to_json_object()
+    report.save()
+    monkeypatch.setattr(msgraph_utilities, "check_msgraph_grant",
+                        lambda org: SimpleNamespace(make_token=lambda: "token"))
+
+    def fake_delete_event(self, owner, event_id):
+        response = requests.Response()
+        response.status_code = status
+        response.raise_for_status()
+        return response
+
+    monkeypatch.setattr(MSGraphSource.GraphCaller, "delete_event", fake_delete_event)
+
+    deleted, _ = msgraph_utilities.try_msgraph_calendar_delete(
+        SimpleNamespace(user=egon_account.user), [report.pk])
+
+    report.refresh_from_db()
+    assert deleted == removed
+    assert (report.resolution_status == DocumentReport.ResolutionChoices.REMOVED) == removed

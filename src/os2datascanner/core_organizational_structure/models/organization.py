@@ -117,6 +117,10 @@ class Organization(models.Model):
         default=False,
         verbose_name=_("allow deletion of emails in Outlook directly"))
 
+    outlook_delete_calendar_permission = models.BooleanField(
+        default=False,
+        verbose_name=_("allow deletion of calendar events in Outlook directly"))
+
     outlook_categorize_email_permission = models.CharField(
         max_length=3,
         choices=OutlookCategorizeChoices.choices,
@@ -322,6 +326,7 @@ class OrganizationSerializer(BaseSerializer):
             'exchange_delete_permission',
             'exchange_calendar_delete_permission',
             'outlook_delete_email_permission',
+            'outlook_delete_calendar_permission',
             'onedrive_delete_permission',
             'gmail_delete_permission',
             'gdrive_delete_permission',
