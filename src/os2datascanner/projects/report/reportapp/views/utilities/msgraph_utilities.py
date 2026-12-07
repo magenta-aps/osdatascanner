@@ -158,9 +158,7 @@ def delete_calendar_event(document_report, account: Account):
 
     graph_grant = check_msgraph_grant(account.organization)
 
-    event_handle = next(
-        (handle for handle in document_report.matches.handle.walk_up()
-         if isinstance(handle, MSGraphCalendarEventHandle)), None)
+    event_handle = get_handle_from_document_report(document_report, MSGraphCalendarEventHandle)
     if not event_handle:
         raise PermissionDenied(_("Couldn't find a calendar event to delete!"))
 

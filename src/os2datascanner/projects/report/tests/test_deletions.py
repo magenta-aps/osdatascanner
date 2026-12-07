@@ -16,6 +16,7 @@ from os2datascanner.engine2.model.msgraph.calendar import (
     MSGraphCalendarSource)
 from os2datascanner.engine2.model.msgraph.utilities import MSGraphSource
 from os2datascanner.engine2.model.smbc import SMBCSource, SMBCHandle
+from os2datascanner.engine2.pipeline.messages import MetadataMessage
 from os2datascanner.projects.grants.models.smbgrant import SMBGrant
 from os2datascanner.projects.report.reportapp.views.utilities import (
     msgraph_utilities, smb_utilities)
@@ -137,10 +138,12 @@ def test_msgraph_calendar_delete_graph_responses(
     olsenbanden_organization.save()
     create_reports_for(egon_email_alias, num=1, source_type="msgraph-calendar")
     report = DocumentReport.objects.get()
-    report.raw_matches = replace(report.matches, handle=MSGraphCalendarEventHandle(
+    handle = MSGraphCalendarEventHandle(
         MSGraphCalendarAccountSource(MSGraphCalendarAccountHandle(
             MSGraphCalendarSource("client", "tenant", "secret"), "egon@olsenbanden.dk")),
-        "event-id", "Planning", "https://outlook.example/event", None)).to_json_object()
+        "event-id", "Planning", "https://outlook.example/event", None)
+    report.raw_metadata = MetadataMessage(
+        scan_tag=report.scan_tag, handle=handle, metadata={}).to_json_object()
     report.save()
     monkeypatch.setattr(msgraph_utilities, "check_msgraph_grant",
                         lambda org: SimpleNamespace(make_token=lambda: "token"))
