@@ -162,14 +162,11 @@ def delete_calendar_event(document_report, account: Account):
     if not event_handle:
         raise PermissionDenied(_("Couldn't find a calendar event to delete!"))
 
-    # The mailbox is taken from the event itself, as it may be a shared mailbox.
-    mailbox = event_handle.source.handle.relative_path
-
     with requests.Session() as session:
         gc = GraphCaller(graph_grant.make_token, session)
 
         try:
-            delete_response = gc.delete_event(mailbox, event_handle.relative_path)
+            delete_response = gc.delete_event(document_report.owner, event_handle.relative_path)
 
             if delete_response.ok:
                 logger.info(f"Successfully deleted calendar event on behalf of {account}! "
