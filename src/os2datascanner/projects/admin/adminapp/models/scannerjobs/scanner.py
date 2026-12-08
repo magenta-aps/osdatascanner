@@ -6,6 +6,7 @@
 """Contains Django model for the scanner types."""
 
 import os
+import itertools
 from typing import Iterator
 import datetime
 from dateutil.tz import gettz
@@ -44,6 +45,12 @@ from .scanner_helpers import (  # noqa (interface backwards compatibility)
         notify_new_conversion_queue)
 
 logger = structlog.get_logger("adminapp")
+
+# Checkups are only bounded by how many matches and problems past scans left,
+# so batch them to spare both RabbitMQ and the data source.
+# 2000 is honestly a guess, but a conservative one.
+CHECKUP_BATCH_SIZE = 2000
+
 base_dir = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 
@@ -548,20 +555,21 @@ class Scanner(models.Model):
             rule = AndRule.make(
                     LastModifiedRule(cutoff) if cutoff else True, base_rule)
 
-            if isinstance(source := self._make_checkup_source(handles), Source):
-                # This is going to increment "total_sources", because well, we need to treat
-                # these checkups as "Sources" - and the explorer is going to increment its
-                # counterpart "explored_sources".
-                Counter.try_incr(source_counter)
-                yield messages.replace(spec_template, source=source, rule=rule)
-            else:
-                for rh in handles:
-                    Counter.try_incr(checkup_counter)
-                    yield messages.deep_replace(
-                            conv_template,
-                            scan_spec__source=rh.source,
-                            handle=rh,
-                            progress__rule=rule)
+            for batch in itertools.batched(handles, CHECKUP_BATCH_SIZE):
+                if isinstance(source := self._make_checkup_source(list(batch)), Source):
+                    # This is going to increment "total_sources", because well, we need to
+                    # treat these checkups as "Sources" - and the explorer is going to
+                    # increment its counterpart "explored_sources".
+                    Counter.try_incr(source_counter)
+                    yield messages.replace(spec_template, source=source, rule=rule)
+                else:
+                    for rh in batch:
+                        Counter.try_incr(checkup_counter)
+                        yield messages.deep_replace(
+                                conv_template,
+                                scan_spec__source=rh.source,
+                                handle=rh,
+                                progress__rule=rule)
 
     def run(
             self, user=None,

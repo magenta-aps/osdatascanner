@@ -16,6 +16,8 @@ from os2datascanner.engine2.rules.last_modified import LastModifiedRule
 from os2datascanner.engine2.model import http
 from os2datascanner.engine2.model._staging.sbsysdb import (
         SBSYSDBHandles, SBSYSDBSource, SBSYSDBSources)
+from os2datascanner.engine2.model._staging.sbsysdb_rule import SBSYSDBRule
+from os2datascanner.projects.admin.adminapp.models.scannerjobs import scanner as scanner_module
 from os2datascanner.engine2.pipeline import messages
 
 from os2datascanner.projects.admin.adminapp.models.scannerjobs.webscanner import WebScanner
@@ -211,6 +213,62 @@ class TestScanStartup:
                 messages.ContentIrrelevantMessage]
         with pytest.raises(ScheduledCheckup.DoesNotExist):
             checkup.refresh_from_db()
+
+    def test_sbsys_checkups_keep_the_caseworker_filter(
+            self, *, sbsysdb_scanner_with_grant, nisserne, fritz_upn_alias):
+        """A scoped scanner's checkups only ask for cases of the caseworkers it
+        covers, just like its exploration, so a case handed to someone else
+        resolves instead of moving to them."""
+
+        # Arrange
+        scanner = sbsysdb_scanner_with_grant
+        scanner.scan_entire_org = False
+        scanner.save()
+        scanner.org_units.add(nisserne)
+
+        source, = scanner.generate_sources()
+        cutoff = time_now()
+        _make_sbsys_checkup(
+                scanner, SBSYSDBHandles.Case(source.censor(), "1-2-3", "Title", None), cutoff)
+
+        template = scanner._construct_scan_spec_template(None, False)
+
+        # Act
+        spec, = scanner._yield_checkups(template, False, False)
+
+        # Assert
+        assert spec.rule == AndRule.make(
+                AndRule.make(LastModifiedRule(cutoff), scanner._construct_rule(force=True)),
+                SBSYSDBRule(
+                        "Behandler.UserPrincipalName", "iin",
+                        [fritz_upn_alias._value], synthetic=True))
+
+    def test_sbsys_checkups_are_batched(
+            self, *, sbsysdb_scanner_with_grant, monkeypatch):
+        """Checkups that share a cutoff are still split into batches, so no
+        single ScanSpec or database query grows without bound."""
+
+        # Arrange
+        monkeypatch.setattr(scanner_module, "CHECKUP_BATCH_SIZE", 1)
+        source, = sbsysdb_scanner_with_grant.generate_sources()
+        cutoff = time_now()
+        for number in ("1-2-3", "4-5-6"):
+            _make_sbsys_checkup(
+                    sbsysdb_scanner_with_grant,
+                    SBSYSDBHandles.Case(source.censor(), number, "Title", None),
+                    cutoff)
+
+        template = sbsysdb_scanner_with_grant._construct_scan_spec_template(None, False)
+        source_counter = Counter()
+
+        # Act
+        specs = list(sbsysdb_scanner_with_grant._yield_checkups(
+                template, False, False, source_counter=source_counter))
+
+        # Assert
+        assert sorted(h.relative_path for spec in specs for h in spec.source._handles) == [
+                "1-2-3", "4-5-6"]
+        assert len(specs) == int(source_counter) == 2
 
 
 def _make_sbsys_checkup(scanner, handle, interested_after):
