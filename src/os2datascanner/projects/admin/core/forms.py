@@ -44,8 +44,7 @@ class ClientAdminForm(forms.ModelForm):
     def save(self, commit=True):
         # Switching import source invalidates any existing per-organization import
         # configuration, so clear it before persisting the new source.
-        if self.instance.pk:
-            old_source = Client.objects.get(pk=self.instance.pk).import_source
-            if old_source != self.cleaned_data['import_source']:
-                clear_import_services(self.instance)
+        # .. which only makes sense to check if it's on an existing Client.
+        if not self.instance._state.adding and 'import_source' in self.changed_data:
+            clear_import_services(self.instance)
         return super().save(commit=commit)
