@@ -6,6 +6,7 @@
 """Contains Django model for the scanner types."""
 
 import os
+import itertools
 from typing import Iterator
 import datetime
 from dateutil.tz import gettz
@@ -26,7 +27,7 @@ from recurrence.fields import RecurrenceField
 
 from os2datascanner.utils.ref import Counter
 from os2datascanner.utils.system_utilities import time_now
-from os2datascanner.engine2.model.core import Source
+from os2datascanner.engine2.model.core import Handle, Source
 from os2datascanner.engine2.rules.meta import HasConversionRule, SizeRule
 from os2datascanner.engine2.rules.logical import OrRule, AndRule, AllRule, make_if
 from os2datascanner.engine2.rules.dimensions import DimensionsRule
@@ -44,6 +45,12 @@ from .scanner_helpers import (  # noqa (interface backwards compatibility)
         notify_new_conversion_queue)
 
 logger = structlog.get_logger("adminapp")
+
+# Checkups are only bounded by how many matches and problems past scans left,
+# so batch them to spare both RabbitMQ and the data source.
+# 2000 is honestly a guess, but a conservative one.
+CHECKUP_BATCH_SIZE = 2000
+
 base_dir = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 
@@ -484,15 +491,29 @@ class Scanner(models.Model):
 
         return (True, handle.remap(remap_dict))
 
-    def _yield_checkups(
+    def _make_checkup_source(self, handles: list[Handle]) -> Source | None:
+        """Returns a Source whose exploration re-examines the handle objects,
+        or None (the default) to send each of those objects straight
+        to the workers instead.
+
+        A scanner needs this if its objects can't be scanned without the hints
+        that exploration gives them, as checkups are stored without hints."""
+        return None
+
+    def _yield_checkups(   # noqa: CCR001
             self, spec_template: messages.ScanSpecMessage,
             force: bool, dry_run: bool,
             checkup_counter: Counter | None = None,
-            problem_counter: Counter | None = None):
+            problem_counter: Counter | None = None,
+            source_counter: Counter | None = None):
         """Yields instructions to rescan every object covered by this
         scanner's ScheduledCheckup objects (in the process deleting objects no
         longer covered by one of this scanner's Sources, unless the dry_run
-        flag is set)."""
+        flag is set).
+
+        Objects are sent straight to the workers as ConversionMessages,
+        unless _make_checkup_source returns a Source for them, in which case they're
+        sent to the explorer as ScanSpecMessages. """
 
         # We need to know that our LastModifiedRule will be the only one used
         # here, so reconstruct the scanner rule without one
@@ -500,12 +521,7 @@ class Scanner(models.Model):
 
         uncensor_map = self._make_remap_dict(self.generate_sources())
 
-        conv_template = messages.ConversionMessage(
-                scan_spec=spec_template,
-                handle=None,
-                progress=messages.ProgressFragment(
-                    rule=None,
-                    matches=[]))
+        by_cutoff: dict[datetime.datetime | None, list[Handle]] = {}
         for reminder in self.checkups.iterator():
             remapped, rh = self._uncensor_handle(uncensor_map, reminder.handle)
             if not remapped:
@@ -521,16 +537,39 @@ class Scanner(models.Model):
                     reminder.delete()
                 continue
 
-            cutoff = reminder.interested_after
-            rule_here = AndRule.make(
-                    LastModifiedRule(cutoff) if cutoff and not force else True,
-                    base_rule)
-            Counter.try_incr(checkup_counter)
-            yield messages.deep_replace(
-                    conv_template,
-                    scan_spec__source=rh.source,
-                    handle=rh,
-                    progress__rule=rule_here)
+            # Checkups made from problems have no cutoff, and a forced scan
+            # ignores cutoffs
+            cutoff = None if force else reminder.interested_after
+            # Checkups that share a cutoff timestamp need the same LastModifiedRule.
+            # Scanners that send checkups through a Source (currently only SBSYS)
+            # batch them by it.
+            by_cutoff.setdefault(cutoff, []).append(rh)
+
+        conv_template = messages.ConversionMessage(
+                scan_spec=spec_template,
+                handle=None,
+                progress=messages.ProgressFragment(
+                    rule=None,
+                    matches=[]))
+        for cutoff, handles in by_cutoff.items():
+            rule = AndRule.make(
+                    LastModifiedRule(cutoff) if cutoff else True, base_rule)
+
+            for batch in itertools.batched(handles, CHECKUP_BATCH_SIZE):
+                if isinstance(source := self._make_checkup_source(list(batch)), Source):
+                    # This is going to increment "total_sources", because well, we need to
+                    # treat these checkups as "Sources" - and the explorer is going to
+                    # increment its counterpart "explored_sources".
+                    Counter.try_incr(source_counter)
+                    yield messages.replace(spec_template, source=source, rule=rule)
+                else:
+                    for rh in batch:
+                        Counter.try_incr(checkup_counter)
+                        yield messages.deep_replace(
+                                conv_template,
+                                scan_spec__source=rh.source,
+                                handle=rh,
+                                progress__rule=rule)
 
     def run(
             self, user=None,
@@ -585,7 +624,8 @@ class Scanner(models.Model):
         if checkup:
             outbox.extend(self._yield_checkups(spec_template, force, dry_run,
                                                checkup_counter,
-                                               problem_counter))
+                                               problem_counter,
+                                               source_counter))
 
         if not outbox:
             raise ValueError(f"nothing to do for {self}")

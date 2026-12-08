@@ -185,6 +185,14 @@ def sbsysdb_scanner(test_org, basic_rule):
 
 
 @pytest.fixture
+def sbsysdb_scanner_with_grant(smb_grant, sbsysdb_scanner):
+    sbsysdb_scanner.grant = smb_grant
+    sbsysdb_scanner.scan_entire_org = True
+    sbsysdb_scanner.save()
+    return sbsysdb_scanner
+
+
+@pytest.fixture
 def file_scanner(test_org, basic_rule):
     return FileScanner.objects.create(
         name=f"SomeFileScanner-{test_org.name}",

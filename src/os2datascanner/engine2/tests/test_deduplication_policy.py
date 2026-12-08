@@ -21,6 +21,7 @@ import pytest
 from os2datascanner.engine2 import settings
 from os2datascanner.engine2.conversions import conversion_exists
 from os2datascanner.engine2.conversions.types import OutputType
+from os2datascanner.engine2.model._staging.sbsysdb_rule import SBSYSDBQueryRule
 from os2datascanner.engine2.model.core import SourceManager
 from os2datascanner.engine2.model.core.resource import Resource
 from os2datascanner.engine2.model.derived.mail import MailSource
@@ -385,6 +386,8 @@ class TestIsShareable:
         # so it is excluded deliberately.
         SizeRule(1024),
         HasConversionRule(OutputType.LastModified),
+        # Its verdict comes from a db query not returning it, not from any content.
+        SBSYSDBQueryRule(),
     ])
     def test_location_dependent_rules_are_not_shareable(self, rule):
         assert deduplication.is_shareable(rule) is False

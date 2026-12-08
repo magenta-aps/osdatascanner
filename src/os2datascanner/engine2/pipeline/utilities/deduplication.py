@@ -587,8 +587,7 @@ CONTENT_DERIVED_OUTPUT_TYPES = frozenset({
     OutputType.ImageDimensions,
     OutputType.Links,
     OutputType.EmailHeaders,
-    # Neither of these looks at the object at all.
-    OutputType.AlwaysTrue,
+    # Doesn't look at the object at all
     OutputType.NoConversions,
 })
 

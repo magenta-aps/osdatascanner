@@ -17,13 +17,16 @@ from sqlalchemy.sql.expression import func as sql_func, text as sql_text
 
 from os2datascanner.engine2 import settings
 from os2datascanner.engine2.model.core import (
-        Source, Handle, Resource, FileResource, SourceManager)
+        Source, Handle, FileResource, SourceManager)
+from os2datascanner.engine2.model.core.resource import TimestampedResource
 from os2datascanner.engine2.model.derived import DerivedSource
 from os2datascanner.engine2.utilities.i18n import gettext as _
 from os2datascanner.engine2.conversions import registry
 from os2datascanner.engine2.conversions.types import OutputType
+from os2datascanner.engine2.pipeline.messages import ProgressFragment
 
-from .sbsysdb_rule import SBSYSDBRule  # noqa
+
+from .sbsysdb_rule import SBSYSDBRule, SBSYSDBQueryRule  # noqa
 from . import sbsysdb_tables
 from .sbsysdb_utilities import (
         exec_expr, convert_rule_to_select, resolve_complex_column_names)
@@ -33,7 +36,6 @@ from os2datascanner.utils.ref import Counter
 from os2datascanner.utils.oauth2 import mint_cc_token
 from os2datascanner.utils.token_caller import TokenCaller
 from os2datascanner.engine2.utilities.backoff import WebRetrier
-
 
 logger = structlog.get_logger("engine2")
 
@@ -143,14 +145,33 @@ class SBSYSDBSource(Source):
                 "preparing to execute Sag query",
                 total_case_count=case_count)
 
-        constraint, columns = resolve_complex_column_names(
+        counter = Counter()
+        yield from self.cases(sm, rule, rows=counter)
+
+        logger.info(
+                "Sag query execution completed",
+                case_count=int(counter))
+
+    def cases(
+            self, sm: SourceManager, rule, *filters,
+            rows: Counter | None = None) -> Iterable['SBSYSDBHandles.Case']:
+        """Yields a Case handle, carrying its database row as its db_row hint,
+        for every case that satisfies both rule and the optional extra filters.
+
+        The filters are very handy for SBSYSDBCheckupSources, used to only ask for the
+         cases it has checkups for.
+        """
+        engine, tables, _ = sm.open(self)
+        Sag = tables["Sag"]
+
+        join_constraints, columns = resolve_complex_column_names(
                 Sag, tables, *SBSYSDBSources.Case.required_columns)
         column_labels = dict(
                 zip(SBSYSDBSources.Case.required_columns, columns))
         expr = convert_rule_to_select(
                 rule,
                 Sag, tables,
-                select().where(*constraint),
+                select().where(*join_constraints, *filters),
                 column_labels,
                 virtual_columns={
                     # Subtracting two datetimes in SQL Server utterly
@@ -163,9 +184,8 @@ class SBSYSDBSource(Source):
                             sql_text("day"), Sag.c.LastChanged, sql_func.now())
                 })
 
-        counter = Counter()
         for db_row in exec_expr(
-                engine, expr, *column_labels.keys(), rows=counter):
+                engine, expr, *column_labels.keys(), rows=rows):
             match (self._base_weblink, db_row):
                 case (str() as wl, {"ID": cid}):
                     weblink = f"{wl}#/sager/{cid}"
@@ -177,10 +197,6 @@ class SBSYSDBSource(Source):
                     db_row["Nummer"], db_row["Titel"], weblink,
                     db_row.get("Ansaettelsessted.Navn"),
                     hints={"db_row": row_hint})
-
-        logger.info(
-                "Sag query execution completed",
-                case_count=int(counter))
 
     def to_json_object(self):
         return super().to_json_object() | {
@@ -211,30 +227,122 @@ class SBSYSDBSource(Source):
         }
 
 
+@Source.register_class
+class SBSYSDBCheckupSource(Source):
+    """
+    Represents a set of ScheduledCheckups, originally stemming from a SBSYSDBSource.
+
+    Checkups are stored without the db_row hint that a Case can't do without,
+    so SBSYS scanners send their checkups through here rather than straight to
+    the workers. Each checkup's handle is yielded again with a fresh row on
+    its Case, which belongs to the 'wrapped' source, just as after exploration.
+
+    Handles under a case that the query no longer returns, because it was deleted
+    or no longer matches the rule (not returned by the DB query) are yielded with
+    an SBSYSDBQueryRule with that conclusion."""
+
+    type_label = "sbsys-db-checkup"
+
+    def __init__(self, source: SBSYSDBSource, handles: Iterable[Handle]):
+        self._source = source
+        # The handles only identify objects; handles() yields them with
+        # credentials from the wrapped source, so they're kept without any
+        self._handles = tuple(h.censor() for h in handles)
+
+    @property
+    @override
+    def origin_source(self) -> SBSYSDBSource:
+        return self._source
+
+    @override
+    def censor(self):
+        return SBSYSDBCheckupSource(self._source.censor(), self._handles)
+
+    @override
+    def _generate_state(self, sm: SourceManager):
+        yield sm.open(self._source)
+
+    @override
+    def handles(self, sm: SourceManager, *, rule=None, **kwargs):
+        engine, tables, dp = sm.open(self)
+        Sag = tables["Sag"]
+
+        by_case: dict[str, list[Handle]] = {}
+        for h in self._handles:
+            by_case.setdefault(find_case_handle(h).relative_path, []).append(h)
+
+        fresh = {case.relative_path: case
+                 for case in self._source.cases(sm, rule, Sag.c.Nummer.in_(sorted(by_case)))}
+        unreturned = ProgressFragment(rule=SBSYSDBQueryRule(), matches=[])
+
+        for number in sorted(by_case):
+            # We either got the case back fresh - or - we didn't, and will pass on a bare Case that
+            # nothing will read anyways when we pass on our Progress that concludes it.
+            case = fresh.get(number) or SBSYSDBHandles.Case(self._source, number, None, None)
+            for h in by_case[number]:
+                match h:
+                    case SBSYSDBHandles.Case():
+                        h = case
+                    case _:
+                        # A Field or Document: swap the Case further up its chain
+                        h = h.remap({SBSYSDBSources.Case(find_case_handle(h)):
+                                     SBSYSDBSources.Case(case)})
+
+                yield h if number in fresh else (h, unreturned)
+
+    @override
+    def to_json_object(self):
+        return super().to_json_object() | {
+            "source": self._source.to_json_object(),
+            "handles": [h.to_json_object() for h in self._handles],
+        }
+
+    @classmethod
+    @override
+    def _get_constructor_kwargs(cls, obj):
+        return super()._get_constructor_kwargs(obj) | {
+            "source": Source.from_json_object(obj["source"]),
+            "handles": [Handle.from_json_object(h) for h in obj["handles"]],
+        }
+
+
+def _as_local(value) -> datetime | None:
+    """Returns with a time zone, if it's a datetime. SQL Server's
+    DATETIME and DATETIME2 types don't encode time zone information, so we
+    assume the system's."""
+    match value:
+        case datetime() if value.tzinfo is None:
+            return value.replace(tzinfo=tz.gettz())
+        case datetime():
+            return value
+        case _:
+            return None
+
+
 class SBSYSDBHandles:
     class Case(Handle):
         _DUMMY_MIME = "application/vnd.magenta.osds.sbsys-case"
 
-        class _Resource(Resource):
+        class _Resource(TimestampedResource):
+            @override
             def check(self):
                 return True
 
             @override
+            def get_last_modified(self):
+                row = registry.convert(self, OutputType.DatabaseRow) or {}
+                # An unknown time counts as a change
+                return (_as_local(row.get("LastChanged"))
+                        or super().get_last_modified())
+
+            @override
             def _generate_metadata(self):
                 row = registry.convert(self, OutputType.DatabaseRow) or {}
-                if isinstance(lm := row.get("LastChanged"), datetime):
-                    if lm.tzinfo is None:
-                        # SQL Server's DATETIME and DATETIME2 types don't
-                        # encode time zone information, because life is hard.
-                        # Groan. For now we assume the system timezone
-                        lm = lm.replace(tzinfo=tz.gettz())
+                if lm := _as_local(row.get("LastChanged")):
                     yield ("last-modified",
                            OutputType.LastModified.encode_json_object(lm))
 
-                if isinstance(lm := row.get("Created"), datetime):
-                    if lm.tzinfo is None:
-                        # Same reasoning as above
-                        lm = lm.replace(tzinfo=tz.gettz())
+                if lm := _as_local(row.get("Created")):
                     # Borrowing the OutputType for serialization.
                     yield ("datasource-creation-time",
                            OutputType.LastModified.encode_json_object(lm))
@@ -319,6 +427,12 @@ class SBSYSDBHandles:
         class _Resource(FileResource):
             def check(self):
                 return True
+
+            @override
+            def get_last_modified(self):
+                # A field's value lives in its parent's row
+                return self.handle.source.handle.follow(
+                        self._sm).get_last_modified()
 
             @cached_property
             def _val(self):

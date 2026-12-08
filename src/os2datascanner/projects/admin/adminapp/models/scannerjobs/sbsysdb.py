@@ -3,6 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, you can
 # obtain one at http://mozilla.org/MPL/2.0/.
 
+from typing import override
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from django.conf import settings
@@ -103,6 +105,7 @@ class SBSYSDBScanner(Scanner):
             case _:
                 raise ValueError
 
+    @override
     def generate_sources(self):
         if not self.grant:
             raise ValueError
@@ -117,6 +120,29 @@ class SBSYSDBScanner(Scanner):
     object_name = pgettext_lazy("unit of scan", "case")
     object_name_plural = pgettext_lazy("unit of scan", "cases")
 
+    def _caseworker_rule(self) -> Rule | None:
+        """Returns the rule that limits a scoped scanner to cases whose
+        caseworker it covers (an empty one if it covers nobody), or None if it
+        scans the whole organisation."""
+        # Building a rule with tens of thousands of accounts /does/ work
+        # correctly, remarkably, but it's unnecessary for the whole organisation
+        # -- and it stops us from scanning SBSYS users without an Account
+        if self.scan_entire_org:
+            return None
+
+        field_name, alias_type = self.owner_tuple
+        id_set = set()
+        for acc in self.compute_covered_accounts():
+            acc_ids = {
+                    a._value
+                    for a in acc.aliases.filter(_alias_type=alias_type)}
+            logger.debug(
+                    "computed ID set for account",
+                    scanner=self, account=acc, acc_ids=acc_ids)
+            id_set |= acc_ids
+        return sbsysdb_rule.SBSYSDBRule(
+                field_name, "iin", list(id_set), synthetic=True)
+
     def _yield_sources(
             self, spec_template: messages.ScanSpecMessage, force: bool,
             source_counter: Counter | None = None):
@@ -126,45 +152,43 @@ class SBSYSDBScanner(Scanner):
         # everything not associated with a CoveredAccount
         source, = self.generate_sources()
 
-        user_filter_rule: list[Rule] = []
-        # Only construct a filter rule if we're not scanning the whole
-        # organisation. Building a rule with tens of thousands of accounts
-        # /does/ work correctly, remarkably, but it's unnecessary -- and it
-        # stops us from scanning SBSYS users without an Account
-        if not self.scan_entire_org:
-            field_name, alias_type = self.owner_tuple
-            covered_accs = self.compute_covered_accounts()
-
-            id_set = set()
-            for acc in covered_accs:
-                acc_ids = {
-                        a._value
-                        for a in acc.aliases.filter(_alias_type=alias_type)}
-                logger.debug(
-                        "computed ID set for account",
-                        scanner=self, account=acc, acc_ids=acc_ids)
-                id_set |= acc_ids
-            if not id_set:
+        match self._caseworker_rule():
+            case None:
+                rule = spec_template.rule
+            case sbsysdb_rule.SBSYSDBRule(_, _, []):
                 # No account identifiers to scan, so don't emit a Source at
                 # all. Failing early is better than submitting a broken scan
                 logger.error(
                         "final ID set is empty, not creating a Source",
                         scanner=self)
                 return
-
-            user_filter_rule.append(sbsysdb_rule.SBSYSDBRule(
-                    field_name,
-                    "iin",
-                    list(id_set),
-                    synthetic=True))
+            case caseworkers:
+                rule = AndRule.make(caseworkers, spec_template.rule)
 
         Counter.try_incr(source_counter)
-        yield messages.replace(
-                spec_template,
-                source=source,
-                rule=AndRule.make(
-                        *user_filter_rule,
-                        spec_template.rule))
+        yield messages.replace(spec_template, source=source, rule=rule)
+
+    @override
+    def _yield_checkups(self, *args, **kwargs):
+        # Checkups cover the same caseworkers as exploration, so a case handed
+        # to someone out of scope comes back unreturned and resolves
+        caseworkers = self._caseworker_rule()
+        for message in super()._yield_checkups(*args, **kwargs):
+            match message:
+                case messages.ScanSpecMessage() if caseworkers is not None:
+                    # Appended, so a LastModifiedRule stays the first fragment
+                    # and an unchanged case is still recognised as one
+                    yield messages.replace(
+                            message, rule=AndRule.make(message.rule, caseworkers))
+                case _:
+                    yield message
+
+    @override
+    def _make_checkup_source(self, handles):
+        # A Case can't be scanned without the database row that exploration
+        # attaches to it, so have the explorer get all their rows
+        source, = self.generate_sources()
+        return sbsysdb.SBSYSDBCheckupSource(source, handles)
 
     class Meta:
         verbose_name = _("SBSYS scanner")

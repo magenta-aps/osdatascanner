@@ -22,6 +22,11 @@
 - The frontend component documentation now has a page per component, starting with modal dialogs
   and popovers.
 
+- ScheduledCheckups representing something found in (or on) SBSYS cases can now be revisited
+  and their DocumentReport counterpart be resolved, if they no longer match.
+  - If a user is no longer in scope of the SBSYS scan, their results will be resolved too.
+  - OBS: For both cases, they'll be marked EDITED.
+
 ### Bugfixes
 
 - Fixed background job status and cancel endpoints (imports and analyses) being reachable without
