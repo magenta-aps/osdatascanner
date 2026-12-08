@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 3.3x.x xx November 2026
+## Version 3.34.2 8th December 2026
+
+"No Longer a Snowflake ❄️"
 
 ### New in this release
 
