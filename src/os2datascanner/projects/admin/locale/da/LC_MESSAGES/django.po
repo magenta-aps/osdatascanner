@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 14:09+0100\n"
+"POT-Creation-Date: 2026-12-09 14:56+0100\n"
 "PO-Revision-Date: 2021-08-07 09:10+0200\n"
 "Last-Translator: Magenta Aps\n"
 "Language-Team: 2. sal\n"
@@ -179,6 +179,19 @@ msgstr ""
 #: adminapp/templates/components/scanner/scanner_form.html
 msgid "Remediators"
 msgstr "Opryddere"
+
+#: adminapp/forms/shared.py
+#: adminapp/templates/components/scanner/scanner_form.html
+msgid "Universal remediators"
+msgstr "Universelle opryddere"
+
+#: adminapp/forms/shared.py
+msgid ""
+"Universal remediators are automatically assigned as remediators for all "
+"scanner jobs in their organization."
+msgstr ""
+"Universelle opryddere er automatisk tildelt oprydderrollen for alle "
+"scannerjobs i deres organisation."
 
 #: adminapp/forms/shared.py
 #: adminapp/templates/components/scanner/scanner_form.html
@@ -1482,20 +1495,6 @@ msgstr ""
 msgid "Create new %(grant)s"
 msgstr "Opret ny %(grant)s"
 
-#: adminapp/templates/components/admin_widgets/remediator_select_multiple.html
-#: adminapp/templates/components/scanner/scanner_form.html
-msgid "Universal remediators"
-msgstr "Universelle opryddere"
-
-#: adminapp/templates/components/admin_widgets/remediator_select_multiple.html
-#: adminapp/templates/components/scanner/scanner_form.html
-msgid ""
-"Universal remediators are automatically assigned as remediators for all "
-"scanner jobs."
-msgstr ""
-"Universelle opryddere er automatisk tildelt oprydderrollen for alle "
-"scannerjobs."
-
 #: adminapp/templates/components/admin_widgets/rule_builder.html
 msgid "all of"
 msgstr "alle fra"
@@ -1645,6 +1644,10 @@ msgstr ""
 #: adminapp/templates/components/admin_widgets/rule_builder.html
 msgid "context check"
 msgstr "konteksttjek"
+
+#: adminapp/templates/components/admin_widgets/universal_remediators.html
+msgid "There are currently no universal remediators in the organization."
+msgstr "Der er i øjeblikket ingen universelle opryddere i organisationen."
 
 #: adminapp/templates/components/analysis/analysis_template.html
 #: adminapp/templates/components/navigation/navigation.html
@@ -2377,6 +2380,14 @@ msgid ""
 msgstr ""
 "Hvis nogle matches fra scannerjobbet ikke kan tildeles en bestemt bruger, "
 "vil oprydderne få vist resultatet i deres rapportmodul i stedet for."
+
+#: adminapp/templates/components/scanner/scanner_form.html
+msgid ""
+"Universal remediators are automatically assigned as remediators for all "
+"scanner jobs."
+msgstr ""
+"Universelle opryddere er automatisk tildelt oprydderrollen for alle "
+"scannerjobs."
 
 #: adminapp/templates/components/scanner/scanner_form.html
 msgid "Schedule scan"
