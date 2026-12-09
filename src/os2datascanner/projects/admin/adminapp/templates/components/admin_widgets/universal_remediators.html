@@ -1,0 +1,13 @@
+{% load i18n %}
+
+<div id="{{ widget.attrs.id }}" class="account-links" hx-swap-oob="true">
+  {% for remediator in accounts %}
+    {% with full_name=remediator.get_full_name %}
+      <a href="{% url "account" remediator.organization.slug remediator.uuid %}"
+         class="account-links__link"
+         {% if full_name != remediator.username %}title="{{ full_name }}"{% endif %}>{{ remediator }}</a>
+    {% endwith %}
+  {% empty %}
+    <span class="form-widget__help-text">{% trans "There are currently no universal remediators in the organization." %}</span>
+  {% endfor %}
+</div>
