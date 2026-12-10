@@ -21,6 +21,15 @@ PROMETHEUS_EXPORT_MIGRATIONS = false
 # Without it, no metrics can be pushed to the pushgateway.
 PUSHGATEWAY_HOST = ""
 
+# [database roles]
+# Optional web and background role credentials, see docs/configuration.md. Set
+# both users or neither, and use different users for the owner and the two
+# roles; with neither, every process uses DATABASES.default.
+WEB_DATABASE_USER = ""
+WEB_DATABASE_PASSWORD = ""
+BACKGROUND_DATABASE_USER = ""
+BACKGROUND_DATABASE_PASSWORD = ""
+
 # [mode]
 DEBUG = false
 PRODUCTION = false
