@@ -3,6 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, you can
 # obtain one at http://mozilla.org/MPL/2.0/.
 
+import codecs
 import pytest
 import os.path
 
@@ -155,3 +156,31 @@ class TestAbortableOCR:
             assert result is None
         finally:
             current_abort_check.reset(token)
+
+
+class TestPlainTextConversion:
+    DANISH_CSV = "Navn;CPR\nSøren Æblegård;111111-1118\n"
+
+    @pytest.mark.parametrize("raw", [
+        pytest.param(DANISH_CSV.encode("utf-8"), id="utf-8"),
+        pytest.param(codecs.BOM_UTF8 + DANISH_CSV.encode("utf-8"), id="utf-8-bom"),
+        pytest.param(DANISH_CSV.encode("cp1252"), id="cp1252"),
+        pytest.param(codecs.BOM_UTF16_LE + DANISH_CSV.encode("utf-16-le"), id="utf-16-le-bom"),
+        pytest.param(codecs.BOM_UTF16_BE + DANISH_CSV.encode("utf-16-be"), id="utf-16-be-bom"),
+    ])
+    def test_plain_text_decodes_non_utf8_csv(self, tmp_path, raw):
+        path = tmp_path / "export.csv"
+        path.write_bytes(raw)
+
+        with SourceManager() as sm:
+            resource = FilesystemHandle.make_handle(str(path)).follow(sm)
+            assert convert(resource, OutputType.Text) == self.DANISH_CSV
+
+    def test_plain_text_never_fails_on_undecodable_bytes(self, tmp_path):
+        # 0x81 is undefined in cp1252, the last fallback
+        path = tmp_path / "junk.txt"
+        path.write_bytes(b"111111-1118 \x81\xff")
+
+        with SourceManager() as sm:
+            resource = FilesystemHandle.make_handle(str(path)).follow(sm)
+            assert convert(resource, OutputType.Text) == "111111-1118 \ufffd\xff"
