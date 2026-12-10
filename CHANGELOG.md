@@ -16,6 +16,12 @@ in admin to send them for existing organizations.
   - Removable chips: The "x" button has been moved from left to right.
   - Person chips: A "person"-icon on the left, label is username, full name is shown on hover.
 
+- Select2 fields in the new scanner job forms now look and work the same:
+  - Multi-select dropdowns have the same field, arrow and list as single-select dropdowns, with the
+    search inside the list and a checkbox on each option.
+  - Chosen options are listed first, and all non-tree lists are sorted alphabetically.
+  - Multi-select fields have a "clear" button that deselects everything.
+
 ### Bugfixes
 
 - The universal remediator field is no longer squished in next to the regular remediator dropdown

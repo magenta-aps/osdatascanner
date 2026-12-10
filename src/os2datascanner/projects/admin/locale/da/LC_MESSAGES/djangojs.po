@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 13:16+0100\n"
+"POT-Creation-Date: 2026-12-10 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,29 +58,28 @@ msgid "No file chosen"
 msgstr "Ingen valgt fil"
 
 #: dist/js/forms/select2.js js/forms/select2.js
-msgid "partly selected"
-msgstr "delvist valgt"
+msgid "Choose"
+msgstr "Vælg"
 
 #: dist/js/forms/select2.js js/forms/select2.js
 msgid "No results found"
 msgstr "Ingen resultater fundet"
 
 #: dist/js/forms/select2.js js/forms/select2.js
+msgid "Clear"
+msgstr "Ryd"
+
+#: dist/js/forms/select2.js js/forms/select2.js
 msgid "Deselect all"
 msgstr "Fravælg alle"
 
 #: dist/js/forms/select2.js js/forms/select2.js
-msgid "Search..."
-msgstr "Søg..."
+msgid "Search"
+msgstr "Søg"
 
 #: dist/js/forms/select2.js js/forms/select2.js
-msgid "Type here to start searching in the available options for this setting."
-msgstr ""
-"Skriv her for at søge i de tilgængelige valgmuligheder for denne indstilling."
-
-#: dist/js/forms/select2.js js/forms/select2.js
-msgid "Click here to remove this selection."
-msgstr "Klik her for at fjerne denne markering."
+msgid "Deselect"
+msgstr "Fravælg"
 
 #: dist/js/ldap/ldapSync.js js/ldap/ldapSync.js
 msgid "Pending..."
