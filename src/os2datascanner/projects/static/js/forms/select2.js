@@ -84,8 +84,8 @@
           placeholder: gettext("Choose"),
           // A multi-select stays open, as several options are usually chosen in one go:
           ...(this.multiple ? { ...searchInListAdapters, closeOnSelect: false } : {}),
-          // A select marked data-selected-first lists its choice first:
-          ...("selectedFirst" in this.dataset ? {
+          // Chosen options first (a tree keeps its own order):
+          ...("selectedFirst" in this.dataset || (this.multiple && !isTree) ? {
             sorter: (results) => [
               ...results.filter((data) => data.element.selected),
               ...results.filter((data) => !data.element.selected),

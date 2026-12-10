@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.models import User
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 from os2datascanner.projects.shared.forms import GroupingModelForm
 from os2datascanner.projects.admin.organizations.models import Account, Organization
@@ -414,7 +415,8 @@ class ScannerForm(GroupingModelForm):
         # Exclude accounts which are already designated universal remediators.
         self.fields["remediators"].queryset = self.fields["remediators"].queryset.filter(
             organization=self.org).exclude(
-                aliases___alias_type=AliasType.REMEDIATOR.value, aliases___value=0)
+                aliases___alias_type=AliasType.REMEDIATOR.value, aliases___value=0
+        ).order_by(Lower("username"))
 
         self.fields["universal_remediators"].queryset = Account.objects.filter(
             organization=self.org,
@@ -423,7 +425,7 @@ class ScannerForm(GroupingModelForm):
         ).select_related("organization")
 
         self.fields["contacts"].queryset = get_possible_contacts(
-            Organization.objects.filter(pk=self.org.pk))
+            Organization.objects.filter(pk=self.org.pk)).order_by(Lower("username"))
 
         # Only allow the user to choose between rules related to the organization
         self.fields["rule"].queryset = self.fields["rule"].queryset.filter(
