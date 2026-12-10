@@ -10,7 +10,8 @@ from django.http import Http404
 from ...core.models.client import Client
 from ...core.models.administrator import Administrator
 from ..models.account import Account
-from ..models.organization import Organization, replace_nordics
+from os2datascanner.core_organizational_structure.models.organization import replace_nordics
+from ..models.organization import Organization
 from ..utils import prepare_and_publish, user_allowed
 
 

@@ -65,6 +65,30 @@ class TestEventCollector:
 
     # UPDATE #
 
+    def test_event_collector_update_org_realm(self, create_message_org_body):
+        org_pk = create_message_org_body[0]["pk"]
+        message = {
+            'time': '2024-04-04T15:18:17+02:00',
+            'type': 'bulk_event_update',
+            'publisher': 'admin',
+            'classes': {
+                'Organization': [{
+                    'pk': org_pk,
+                    'name': 'Waterdeep',
+                    'hostname': 'waterdeep.sword-coast.test',
+                    'realm_id': 'waterdeep',
+                    'sso_enabled': True,
+                }],
+            },
+        }
+
+        with pytest.raises(StopIteration):
+            next(event_message_received_raw(message))
+
+        org = Organization.objects.get(pk=org_pk)
+        assert (org.hostname, org.realm_id, org.sso_enabled) == (
+            'waterdeep.sword-coast.test', 'waterdeep', True)
+
     def test_event_collector_update_in_order(
             self, update_message_in_order, update_message_account_body_in_order,
             update_message_alias_body_in_order, update_message_ou_body_in_order,

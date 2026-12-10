@@ -197,6 +197,26 @@ msgid "name"
 msgstr "navn"
 
 #: models/organization.py
+msgid "enter a hostname without scheme, port or path"
+msgstr "angiv et værtsnavn uden skema, port eller sti"
+
+#: models/organization.py
+msgid "slug"
+msgstr "slug"
+
+#: models/organization.py
+msgid "hostname"
+msgstr "værtsnavn"
+
+#: models/organization.py
+msgid ""
+"hostname of the report module for this organization, without scheme or port. "
+"Used to select the organization's Keycloak realm at login"
+msgstr ""
+"værtsnavn for rapportmodulet for denne organisation, uden skema eller port. "
+"Bruges til at vælge organisationens Keycloak-realm ved login"
+
+#: models/organization.py
 msgid "phone number"
 msgstr "telefonnummer"
 

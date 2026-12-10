@@ -35,7 +35,7 @@ class OrganizationAdmin(admin.ModelAdmin):
         (
             None,
             {
-                "fields": ('name', 'slug', 'client', 'contact_email',
+                "fields": ('name', 'slug', 'hostname', 'client', 'contact_email',
                            'contact_phone', 'email_notification_schedule',
                            'dtstart', 'outlook_categorize_email_permission',
                            'email_header_banner')
@@ -87,8 +87,8 @@ class OrganizationAdmin(admin.ModelAdmin):
             }
         )
     ]
-    list_display = ('name', 'client', 'contact_email', 'contact_phone',)
-    search_fields = ('name', 'client__name')
+    list_display = ('name', 'slug', 'hostname', 'client', 'contact_email', 'contact_phone',)
+    search_fields = ('name', 'slug', 'hostname', 'client__name')
     filter_horizontal = ('system_rules',)
 
 

@@ -4,16 +4,37 @@
 # obtain one at http://mozilla.org/MPL/2.0/.
 
 import datetime
+from typing import override
 from django.db.models import ImageField
 from recurrence.fields import RecurrenceField
 from uuid import uuid4
 
 from django.db import models
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator, EmailValidator
+from django.core.validators import URLValidator, EmailValidator, DomainNameValidator
 from drf_extra_fields.fields import Base64ImageField
+from rest_framework import serializers
 from ..serializer import BaseSerializer
+
+
+char_dict = {
+    "Æ": "Ae",
+    "Ø": "Oe",
+    "Å": "Aa",
+    "æ": "ae",
+    "ø": "oe",
+    "å": "aa",
+}
+
+
+def replace_nordics(name: str):
+    """ Replaces 'æ', 'ø' and 'å' with 'ae', 'oe' and 'aa'."""
+    global char_dict
+    for char in char_dict:
+        name = name.replace(char, char_dict[char])
+    return name
 
 
 class StatisticsPageConfigChoices(models.TextChoices):
@@ -79,6 +100,26 @@ class Organization(models.Model):
     name = models.CharField(
         max_length=256,
         verbose_name=_('name'),
+    )
+    slug = models.SlugField(
+        max_length=256,
+        allow_unicode=True,
+        unique=True,
+        verbose_name=_('slug'),
+    )
+    hostname = models.CharField(
+        max_length=253,
+        unique=True,
+        blank=True,
+        null=True,
+        # Requires a top-level domain, so development hostnames are <name>.localhost,
+        # which browsers resolve to the local machine
+        validators=[DomainNameValidator(
+            accept_idna=False,
+            message=_("enter a hostname without scheme, port or path"))],
+        verbose_name=_('hostname'),
+        help_text=_("hostname of the report module for this organization, without scheme "
+                    "or port. Used to select the organization's Keycloak realm at login"),
     )
     contact_email = models.CharField(
         max_length=256,
@@ -239,7 +280,16 @@ class Organization(models.Model):
         max_length=100, default="",
         blank=True, verbose_name=_("DPO value"))
 
+    @staticmethod
+    def convert_name_to_slug(name: str) -> str:
+        """Converts Organization name to slug"""
+        encoded_name = replace_nordics(name)
+        return slugify(encoded_name, allow_unicode=True)
+
+    @override
     def clean(self):
+        # Request hosts are lowercase. Blank is stored as NULL, as unique allows many NULLs
+        self.hostname = (self.hostname or "").strip().lower() or None
         errors = {}
 
         # Validate support contact value based on the type
@@ -271,7 +321,10 @@ class Organization(models.Model):
 
         return super().clean()
 
+    @override
     def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self.convert_name_to_slug(self.name)
         self.clean()
         return super().save(*args, **kwargs)
 
@@ -303,11 +356,18 @@ class OrganizationSerializer(BaseSerializer):
     # Override to set represent_in_base64=True for serialization.
     email_header_banner = Base64ImageField(required=False,
                                            represent_in_base64=True)
+    # Declared to leave out their UniqueValidators: on bulk updates DRF gives it the
+    # whole instance list, which it cannot exclude by pk. The database enforces uniqueness.
+    hostname = serializers.CharField(
+        max_length=253, required=False, allow_null=True)
+    slug = serializers.CharField(max_length=256, required=False)
 
     class Meta:
         fields = [
             'pk',
             'name',
+            'slug',
+            'hostname',
             'contact_email',
             'contact_phone',
             'email_notification_schedule',

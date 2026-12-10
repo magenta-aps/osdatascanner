@@ -4,6 +4,7 @@
 # obtain one at http://mozilla.org/MPL/2.0/.
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from os2datascanner.core_organizational_structure.models import Organization as Core_Organization
 from os2datascanner.core_organizational_structure.models import \
@@ -47,6 +48,17 @@ class Organization(Core_Organization):
     serializer_class = None
     # Set manager
     objects = OrganizationManager()
+
+    realm_id = models.SlugField(
+        allow_unicode=True,
+        blank=True,
+        null=True,
+        verbose_name=_('Keycloak realm id'),
+    )
+    sso_enabled = models.BooleanField(
+        default=False,
+        verbose_name=_('single sign-on enabled'),
+    )
 
     def has_categorize_permission(self) -> bool:
         return bool(
@@ -112,9 +124,11 @@ class OrganizationBulkSerializer(BaseBulkSerializer):
 
 class OrganizationSerializer(Core_OrganizationSerializer):
     pk = serializers.UUIDField(read_only=False)
+    realm_id = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
     class Meta(Core_OrganizationSerializer.Meta):
         model = Organization
+        fields = Core_OrganizationSerializer.Meta.fields + ['realm_id', 'sso_enabled']
         list_serializer_class = OrganizationBulkSerializer
 
 

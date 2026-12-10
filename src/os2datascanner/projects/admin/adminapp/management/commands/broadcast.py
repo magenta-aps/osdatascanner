@@ -6,7 +6,7 @@
 from django.core.management.base import BaseCommand
 
 from ....organizations.broadcast_bulk_events import BulkBroadcastEvent, BulkCreateEvent, \
-    BulkDeleteEvent
+    BulkDeleteEvent, BulkUpdateEvent
 from ....organizations.publish import publish_events
 from ....organizations.models.organization import OrganizationSerializer
 from ....organizations.models.organization import Organization
@@ -70,13 +70,21 @@ class Command(BaseCommand):
                  "OBS: Includes Organization, combine with --no-org if you wish otherwise "
         )
         parser.add_argument(
+            "--update-orgs",
+            default=False,
+            action="store_true",
+            help="Update every Organization in the report module, which --sync and --sync-all "
+                 "cannot do for Organizations report already has"
+        )
+        parser.add_argument(
             "--no-org",
             default=False,
             action="store_true",
             help="Exclude Organization in create message"
         )
 
-    def handle(self, *args, purge, purge_all, sync, sync_all,  no_org, **options):
+    def handle(self, *args, purge, purge_all, sync, sync_all, update_orgs, no_org,
+               **options):
         broadcasted_models = get_broadcasted_models()
 
         if purge:
@@ -166,6 +174,16 @@ class Command(BaseCommand):
             #     }
             # }
             event = BulkCreateEvent(creation_dict)
+
+        elif update_orgs:
+            # One event per Organization: a bulk update pairs objects with data by
+            # position, which misaligns when report lacks one of them
+            organizations = Organization.objects.all()
+            for organization in organizations:
+                publish_events([BulkUpdateEvent({
+                    "Organization": OrganizationSerializer([organization], many=True).data})])
+            print(f"Published updates of {len(organizations)} Organizations")
+            return
 
         else:
             print(f"{self.print_help('manage.py', 'broadcast')}")

@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 3.3x.x xx December 2026
+
+### New in this release
+
+- The report module `Organization`s receive the hostname, Keycloak realm, single sign-on status
+and slug of their admin counterparts. After upgrading, run `django-admin broadcast --update-orgs`
+in admin to send them for existing organizations.
+
 ## Version 3.34.2 8th December 2026
 
 "No Longer a Snowflake ❄️"
