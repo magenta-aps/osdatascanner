@@ -11,8 +11,12 @@
 import pytest
 
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.db import connection
 
 from os2datascanner.projects.django_toml_configuration import _process_database_role
+from os2datascanner.projects.utils.database_roles import refuse_migrate_unless_owner
 
 
 @pytest.fixture
@@ -84,3 +88,24 @@ class TestDatabaseRoleSelection:
 
         with pytest.raises(ImproperlyConfigured):
             _process_database_role(configuration)
+
+
+class TestRefuseMigrateUnlessOwner:
+
+    def test_owner_may_migrate(self, settings):
+        settings.DATABASE_OWNER = connection.settings_dict["USER"]
+
+        refuse_migrate_unless_owner(using=connection.alias)
+
+    def test_other_user_may_not_migrate(self, settings):
+        settings.DATABASE_OWNER = "strahd"
+
+        with pytest.raises(CommandError, match="OSDS_DATABASE_ROLE=owner"):
+            refuse_migrate_unless_owner(using=connection.alias)
+
+    @pytest.mark.django_db
+    def test_migrate_refuses_other_user(self, settings):
+        settings.DATABASE_OWNER = "strahd"
+
+        with pytest.raises(CommandError, match="OSDS_DATABASE_ROLE=owner"):
+            call_command("migrate", verbosity=0)
