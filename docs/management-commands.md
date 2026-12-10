@@ -368,6 +368,29 @@ one app, so there's exactly one way to run them — matching the existing
 convention of always using `admin` for the other truly-shared apps (`grants`,
 `shared`, `core_organizational_structure`) in the translations doc above.
 
+### `database_roles`
+
+Creates the web and background database roles described in
+[Database roles](configuration.md#database-roles), or checks that they work. It is
+registered under both `admin` and `report`, as each has its own database and roles.
+
+`apply` connects as the given superuser, creates or updates the roles named in the settings,
+grants them row access to every table, including tables the owner creates later, and then runs
+`check`. libpq reads the superuser's password from `PGPASSWORD` or `~/.pgpass`. Deployments
+that create the roles themselves don't need `apply`, as `migrate` grants the row access:
+
+`docker compose exec -e PGPASSWORD=<password> admin django-admin database_roles apply --superuser postgres`
+
+`check` logs in as each role and fails, listing every problem, if a role cannot connect, is a
+superuser, has the wrong `BYPASSRLS` setting, can create objects in the `public` schema, owns a
+table, is a member of a superuser role or (for the web role) of a `BYPASSRLS` role, or lacks a
+privilege:
+
+`docker compose exec admin django-admin database_roles check`
+
+In the dev environment, the `admin_migrate` and `report_migrate` containers run `apply` before
+`migrate`.
+
 ### `compileicons`
 
 Regenerates the self-hosted Material Symbols icon font from
