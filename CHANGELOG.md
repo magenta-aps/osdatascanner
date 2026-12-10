@@ -27,6 +27,10 @@ in admin to send them for existing organizations.
 - The universal remediator field is no longer squished in next to the regular remediator dropdown
   in Django forms.
 
+- Text and CSV files that aren't UTF-8 (such as Excel's plain CSV export or older Notepad files)
+  are now scanned, instead of being treated as containing no text.
+
+
 ## Version 3.34.2 8th December 2026
 
 "No Longer a Snowflake ❄️"
