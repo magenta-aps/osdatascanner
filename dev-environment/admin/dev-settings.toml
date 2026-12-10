@@ -81,6 +81,11 @@ ADMIN_EMAIL = "os2datascanner@magenta.dk"
 EMAIL_HOST = 'mailhog'
 EMAIL_PORT = 1025
 
+WEB_DATABASE_USER = "osdatascanner_admin_web_dev"
+WEB_DATABASE_PASSWORD = "osdatascanner_admin_web_dev"
+BACKGROUND_DATABASE_USER = "osdatascanner_admin_background_dev"
+BACKGROUND_DATABASE_PASSWORD = "osdatascanner_admin_background_dev"
+
 # https://django-debug-toolbar.readthedocs.io/en/latest/configuration.html#debug-toolbar-config
 [DEBUG_TOOLBAR_CONFIG]
 SHOW_COLLAPSED = true

@@ -62,6 +62,11 @@ ADMIN_EMAIL = "os2datascanner@magenta.dk"
 EMAIL_HOST = 'mailhog'
 EMAIL_PORT = 1025
 
+WEB_DATABASE_USER = "osdatascanner_report_web_dev"
+WEB_DATABASE_PASSWORD = "osdatascanner_report_web_dev"
+BACKGROUND_DATABASE_USER = "osdatascanner_report_background_dev"
+BACKGROUND_DATABASE_PASSWORD = "osdatascanner_report_background_dev"
+
 # options for django_debug_toolbar,
 # https://django-debug-toolbar.readthedocs.io/en/latest/configuration.html#debug-toolbar-config
 [DEBUG_TOOLBAR_CONFIG]
