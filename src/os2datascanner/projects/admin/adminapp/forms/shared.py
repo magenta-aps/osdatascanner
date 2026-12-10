@@ -169,7 +169,6 @@ class GrantSelectWidget(forms.Select):
         context["can_add"] = self.can_add
         context["grant_label"] = self.grant_label
         context["grant_label_plural"] = self.grant_label_plural
-        widget_attrs["data-placeholder"] = _("Choose %(grant)s") % {"grant": self.grant_label}
         return context
 
 

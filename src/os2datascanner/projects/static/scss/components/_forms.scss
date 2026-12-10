@@ -1152,6 +1152,12 @@ input[type="file"]::file-selector-button:hover {
             }
           }
 
+          &--multiple .select2-selection__placeholder {
+            align-self: center;
+            margin: 0;
+            padding-left: 0.25rem;
+          }
+
           &__placeholder {
             color: var(--color-icon);
           }
@@ -1165,27 +1171,6 @@ input[type="file"]::file-selector-button:hover {
             padding: $vertical_spacing 2.25rem $vertical_spacing
               $horizontal_spacing !important;
             min-height: var(--ui-control-height--default);
-
-            .select2-search {
-              &--inline {
-                flex-grow: 2;
-                height: calc(
-                  var(--ui-control-height--default) - (#{$vertical_spacing} * 2)
-                ) !important;
-              }
-
-              &__field {
-                width: min(100%, 280px) !important;
-                height: 100% !important;
-                background: var(--color-hover);
-                padding: 0 $horizontal_spacing !important;
-                border-radius: var(--border-radius-xs);
-
-                &::placeholder {
-                  font-style: italic;
-                }
-              }
-            }
           }
 
           &__choice {
@@ -1289,11 +1274,6 @@ input[type="file"]::file-selector-button:hover {
           height: $row;
           padding-left: $inset + $icon + $icon-gap !important;
           outline: none;
-
-          &::placeholder {
-            color: var(--color-icon);
-            opacity: 1;
-          }
 
           // No focus ring. Like a native select, it's kept on the field while the list is open:
           &:focus {
