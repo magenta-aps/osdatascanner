@@ -1135,6 +1135,7 @@ input[type="file"]::file-selector-button:hover {
           padding: 0 !important;
           border-radius: var(--border-radius-s) !important;
           cursor: pointer;
+          z-index: auto; // Prevent the "Clear" button from being hidden under the field.
 
           &::after {
             display: none;
@@ -1168,8 +1169,8 @@ input[type="file"]::file-selector-button:hover {
 
             gap: $vertical_spacing;
             width: 100% !important;
-            padding: $vertical_spacing 2.25rem $vertical_spacing
-              $horizontal_spacing !important;
+            padding: $vertical_spacing calc(2.25rem + var(--clear-width, 0rem))
+              $vertical_spacing $horizontal_spacing !important;
             min-height: var(--ui-control-height--default);
           }
 
@@ -1402,9 +1403,10 @@ input[type="file"]::file-selector-button:hover {
 
     .select2-unselect-all {
       position: absolute;
-      top: 0;
-      right: 0;
-      padding-block: 0;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      padding: 0 0.25rem;
       line-height: 1.25rem;
       font-size: 0.875rem;
 
@@ -1705,9 +1707,6 @@ input[type="file"]::file-selector-button:hover {
       }
 
       &__nested {
-        // So "Clear" is placed against the whole option, on the radio's row:
-        position: static;
-
         &:not(:has(.errorlist)) {
           margin-left: 19px; // Align the select field with the radio label.
         }

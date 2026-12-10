@@ -253,21 +253,28 @@
           }, true);
         }
 
-        if (isTree) {
-          // A "Clear" button instead of select2's own, which can't be reached by keyboard:
+        // A "Clear" button (instead of select2's own, which can't be reached by keyboard). Only in
+        // form fields, where it's styled:
+        if (this.multiple && select.closest(".form-widget")) {
           const clear = document.createElement("button");
           clear.type = "button";
           clear.className = "button button--transparent-button select2-unselect-all";
-          clear.textContent = gettext("Deselect all");
+          clear.textContent = gettext("Clear");
+          clear.title = gettext("Deselect all");
           clear.addEventListener("click", () => {
             options.forEach((option) => {
               option.selected = false;
             });
             $(select).trigger("change.select2");
-            refreshTree();
+            // The open list's checkboxes would still show the old choices:
+            inst.close();
             inst.$container[0].querySelector(".select2-selection").focus();
           });
-          inst.$container[0].before(clear);
+          inst.$container[0].append(clear);
+          // So the chips leave room for the button, whatever its text:
+          new ResizeObserver(() => {
+            inst.$container[0].style.setProperty("--clear-width", `${clear.offsetWidth}px`);
+          }).observe(clear);
           const showClear = () => {
             clear.hidden = !options.some((option) => option.selected);
             clear.disabled = select.disabled;
@@ -276,7 +283,9 @@
           inst.on("enable", showClear);
           inst.on("disable", showClear);
           showClear();
+        }
 
+        if (isTree) {
           // Choosing an option also chooses (and shows) the ones below it:
           $(select).on("select2:select", (e) => {
             const { id } = e.params.data;
@@ -311,7 +320,7 @@
 
     // Translations:
     const SEARCH_LABEL = gettext("Search");
-    const REMOVE_TITLE = gettext("Click here to remove this selection.");
+    const REMOVE_TITLE = gettext("Deselect");
 
     // Helper to apply the "remove selection"-button tooltip:
     function addRemoveTooltip(inst) {
