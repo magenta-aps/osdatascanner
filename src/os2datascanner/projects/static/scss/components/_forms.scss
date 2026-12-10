@@ -1237,9 +1237,10 @@ input[type="file"]::file-selector-button:hover {
       padding-left: 0.5rem !important;
     }
 
-    // Select2 attaches single selects' lists outside the form (to <body> or the <dialog>),
+    // Select2 attaches the lists outside the form (to <body> or the <dialog>),
     // so they're styled from the root (but nested here, to use the form mixins):
-    @at-root .select2-dropdown--single {
+    @at-root .select2-dropdown--single,
+      .select2-dropdown--multiple {
       $row: 2rem;
       $row-gap: 0.25rem;
       $inset: 0.5rem; // Options' padding, and the search icon's left
@@ -1346,7 +1347,7 @@ input[type="file"]::file-selector-button:hover {
         }
 
         &[aria-selected="true"] {
-          background-color: var(--color-btn-neutral);
+          background-color: transparent;
 
           &::before {
             content: "check" / "";
@@ -1355,7 +1356,7 @@ input[type="file"]::file-selector-button:hover {
 
         &--highlighted[aria-selected] {
           color: var(--color-text-main);
-          background-color: var(--color-btn-neutral-hover);
+          background-color: var(--color-btn-neutral);
         }
 
         &--action[aria-selected] {
@@ -1408,6 +1409,17 @@ input[type="file"]::file-selector-button:hover {
       }
     }
 
+    // Tinted like the chips (multi-selects have checkboxes instead):
+    @at-root .select2-dropdown--single
+        .select2-results
+        .select2-results__option[aria-selected="true"] {
+      background-color: var(--color-primary-lightest);
+
+      &.select2-results__option--highlighted {
+        background-color: $form-chip-hover-bg;
+      }
+    }
+
     .select2-unselect-all {
       position: absolute;
       top: 0;
@@ -1422,17 +1434,17 @@ input[type="file"]::file-selector-button:hover {
       }
     }
 
-    @at-root .select2-dropdown--tree {
-      .select2-results__option--collapsed {
+    @at-root .select2-dropdown--multiple {
+      .select2-results .select2-results__option--collapsed {
         display: none;
       }
 
-      .select2-results__tree-label {
+      .select2-results__label {
         @include layout-horizontal;
       }
 
       .select2-results__tree-toggle,
-      .select2-results__tree-check {
+      .select2-results__check {
         @include flex-center;
 
         flex: none;
@@ -1458,19 +1470,12 @@ input[type="file"]::file-selector-button:hover {
         transform: rotate(90deg);
       }
 
-      // The checkbox shows what's chosen, instead of select2's grey background:
-      .select2-container--default & .select2-results__option {
-        &[aria-selected="true"] {
-          background-color: transparent;
-        }
-
-        &--highlighted[aria-selected] {
-          color: var(--color-text-main);
-          background-color: var(--color-btn-neutral-hover);
-        }
+      // The checkbox shows what's chosen, instead of the checkmark:
+      .select2-container--default & .select2-results__option::before {
+        display: none;
       }
 
-      .select2-results__tree-check {
+      .select2-results__check {
         margin-inline-end: 0.5rem;
         border: 1px solid var(--color-text-secondary);
         border-radius: var(--border-radius-xs);
@@ -1487,7 +1492,7 @@ input[type="file"]::file-selector-button:hover {
         }
       }
 
-      .select2-results__option--mixed .select2-results__tree-check {
+      .select2-results__option--mixed .select2-results__check {
         border-color: var(--color-primary-dark);
 
         &::before {
@@ -1496,8 +1501,7 @@ input[type="file"]::file-selector-button:hover {
         }
       }
 
-      .select2-results__option[aria-selected="true"]
-        .select2-results__tree-check {
+      .select2-results__option[aria-selected="true"] .select2-results__check {
         border-color: var(--color-primary-dark);
         background-color: var(--color-primary-dark);
 
@@ -1508,7 +1512,7 @@ input[type="file"]::file-selector-button:hover {
       }
 
       .select2-results__option--mixed[aria-selected="true"]
-        .select2-results__tree-check::before {
+        .select2-results__check::before {
         content: "remove" / "";
       }
     }

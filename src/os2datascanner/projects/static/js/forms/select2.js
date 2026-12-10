@@ -71,8 +71,8 @@
         $(this).select2({
           // Inside a modal, the dropdown has to be part of the <dialog>, or the modal covers it:
           ...($dialog.length ? { dropdownParent: $dialog } : {}),
-          // In a tree, several units are usually chosen in one go:
-          ...(isTree ? { closeOnSelect: false } : {}),
+          // A multi-select stays open, as several options are usually chosen in one go:
+          ...(this.multiple ? { closeOnSelect: false } : {}),
           // A select marked data-selected-first lists its choice first:
           ...("selectedFirst" in this.dataset ? {
             sorter: (results) => [
@@ -85,7 +85,17 @@
             if (isAction(data)) {
               container.classList.add("select2-results__option--action");
             }
-            if (isTree && data.element instanceof HTMLOptionElement) {
+            if (!select.multiple || !(data.element instanceof HTMLOptionElement)) {
+              return data.text;
+            }
+
+            const check = document.createElement("span");
+            check.className = "select2-results__check";
+
+            const label = document.createElement("span");
+            label.className = "select2-results__label";
+
+            if (isTree) {
               const { value, dataset } = data.element;
 
               const toggle = document.createElement("span");
@@ -99,19 +109,15 @@
                 });
               }
 
-              const check = document.createElement("span");
-              check.className = "select2-results__tree-check";
-
-              const label = document.createElement("span");
-              label.className = "select2-results__tree-label";
               label.style.paddingInlineStart = `${Number(dataset.depth || 0) * 1.25}rem`;
-              label.append(toggle, check, data.text);
+              label.append(toggle);
 
               container.dataset.value = value;
               showState(container);
-              return label;
             }
-            return data.text;
+
+            label.append(check, data.text);
+            return label;
           },
           // select2's own messages are only in English:
           language: { noResults: () => gettext("No results found") },
@@ -132,12 +138,12 @@
           inst.$dropdown[0]
             .querySelectorAll(".select2-results__option--highlighted")
             .forEach((option) => option.classList.remove("select2-results__option--highlighted"));
-          inst.$dropdown[0]
-            .querySelector(".select2-search__field")
-            .removeAttribute("aria-activedescendant");
-          inst.$container[0]
-            .querySelector(".select2-selection")
-            .removeAttribute("aria-activedescendant");
+          // The search is in the list in a single select, and in the field in a multi-select:
+          [inst.$dropdown[0], inst.$container[0]].forEach((root) => {
+            root
+              .querySelectorAll(".select2-search__field, .select2-selection")
+              .forEach((element) => element.removeAttribute("aria-activedescendant"));
+          });
         };
 
         // An action is only highlighted while the mouse is on it (or the keyboard has moved to it):
@@ -160,6 +166,12 @@
             (!searching && !list.querySelector('[aria-selected="true"]'))
           )) {
             clearHighlight();
+          }
+
+          // Unlike select2, start at the top with nothing highlighted, as the checkboxes show what's chosen:
+          if (this.multiple && !searching) {
+            clearHighlight();
+            list.scrollTop = 0;
           }
 
           // The placeholder's empty option is in the results too, though select2 doesn't show it:
@@ -193,20 +205,14 @@
           }
         });
 
-        // The list is attached to <body>, so mark the single selects' lists for styling:
-        if (!this.multiple) {
-          inst.$dropdown[0]
-            .querySelector(".select2-dropdown")
-            .classList.add("select2-dropdown--single");
-        }
+        // The list is attached to <body>, so mark it for styling:
+        inst.$dropdown[0]
+          .querySelector(".select2-dropdown")
+          .classList.add(this.multiple ? "select2-dropdown--multiple" : "select2-dropdown--single");
 
-        if (isTree) {
-          inst.$dropdown[0]
-            .querySelector(".select2-dropdown")
-            .classList.add("select2-dropdown--tree");
-
-          // Enter chooses or removes the highlighted option like a click, before select2's Enter, which
-          // only chooses. Without a search, → and ← open and close the highlighted level:
+        if (this.multiple) {
+          // Enter chooses or removes the highlighted option like a click (select2's own Enter can't
+          // remove one). In a tree, without a search, → and ← open and close the highlighted level:
           inst.$container[0].addEventListener("keydown", (e) => {
             const highlighted = inst.$dropdown[0]
               .querySelector(".select2-results__option--highlighted");
@@ -220,7 +226,7 @@
               return;
             }
             const { value } = highlighted.dataset;
-            if (["ArrowRight", "ArrowLeft"].includes(e.key) && !e.target.value &&
+            if (isTree && ["ArrowRight", "ArrowLeft"].includes(e.key) && !e.target.value &&
               childrenOf(value).length && expanded.has(value) === (e.key === "ArrowLeft")) {
               e.preventDefault();
               toggleBranch(value);
@@ -234,7 +240,9 @@
               e.stopPropagation();
             }
           }, true);
+        }
 
+        if (isTree) {
           // A "Clear" button instead of select2's own, which can't be reached by keyboard:
           const clear = document.createElement("button");
           clear.type = "button";
