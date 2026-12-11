@@ -4,6 +4,16 @@
     data.element instanceof HTMLOptionElement && "action" in data.element.dataset;
   const defaultMatcher = $.fn.select2.defaults.defaults.matcher;
 
+  const { amd } = $.fn.select2;
+  const { Decorate } = amd.require("select2/utils");
+  const decorate = (...names) => names
+    .map((name) => amd.require(`select2/${name}`))
+    .reduce((base, decorator) => Decorate(base, decorator));
+  const searchInListAdapters = {
+    selectionAdapter: decorate("selection/multiple", "selection/placeholder", "selection/eventRelay"),
+    dropdownAdapter: decorate("dropdown", "dropdown/search", "dropdown/attachBody"),
+  };
+
   htmx.onLoad((elt) => {
     // Initiate Select2 on the selects in what htmx just loaded (the whole page on the first
     // load), skipping those already set up (select2 marks them select2-hidden-accessible):
@@ -36,7 +46,7 @@
           .filter((option) => option.selected && !(optionOf.get(option.dataset.parent) || {}).selected)
           .flatMap((option) => above(option.value).map((parent) => parent.value)));
         const isCollapsed = (value) => above(value).some((parent) => !expanded.has(parent.value));
-        const isSearching = () => Boolean($(select).data("select2").$container[0]
+        const isSearching = () => Boolean($(select).data("select2").$dropdown[0]
           .querySelector(".select2-search__field").value.trim());
         const showState = (li) => {
           const { value } = li.dataset;
@@ -71,10 +81,11 @@
         $(this).select2({
           // Inside a modal, the dropdown has to be part of the <dialog>, or the modal covers it:
           ...($dialog.length ? { dropdownParent: $dialog } : {}),
-          // In a tree, several units are usually chosen in one go:
-          ...(isTree ? { closeOnSelect: false } : {}),
-          // A select marked data-selected-first lists its choice first:
-          ...("selectedFirst" in this.dataset ? {
+          placeholder: gettext("Choose"),
+          // A multi-select stays open, as several options are usually chosen in one go:
+          ...(this.multiple ? { ...searchInListAdapters, closeOnSelect: false } : {}),
+          // Chosen options first (a tree keeps its own order):
+          ...("selectedFirst" in this.dataset || (this.multiple && !isTree) ? {
             sorter: (results) => [
               ...results.filter((data) => data.element.selected),
               ...results.filter((data) => !data.element.selected),
@@ -85,7 +96,17 @@
             if (isAction(data)) {
               container.classList.add("select2-results__option--action");
             }
-            if (isTree && data.element instanceof HTMLOptionElement) {
+            if (!select.multiple || !(data.element instanceof HTMLOptionElement)) {
+              return data.text;
+            }
+
+            const check = document.createElement("span");
+            check.className = "select2-results__check";
+
+            const label = document.createElement("span");
+            label.className = "select2-results__label";
+
+            if (isTree) {
               const { value, dataset } = data.element;
 
               const toggle = document.createElement("span");
@@ -99,19 +120,15 @@
                 });
               }
 
-              const check = document.createElement("span");
-              check.className = "select2-results__tree-check";
-
-              const label = document.createElement("span");
-              label.className = "select2-results__tree-label";
               label.style.paddingInlineStart = `${Number(dataset.depth || 0) * 1.25}rem`;
-              label.append(toggle, check, data.text);
+              label.append(toggle);
 
               container.dataset.value = value;
               showState(container);
-              return label;
             }
-            return data.text;
+
+            label.append(check, data.text);
+            return label;
           },
           // select2's own messages are only in English:
           language: { noResults: () => gettext("No results found") },
@@ -162,6 +179,12 @@
             clearHighlight();
           }
 
+          // Unlike select2, start at the top with nothing highlighted, as the checkboxes show what's chosen:
+          if (this.multiple && !searching) {
+            clearHighlight();
+            list.scrollTop = 0;
+          }
+
           // The placeholder's empty option is in the results too, though select2 doesn't show it:
           if (data.results.some((result) => !isAction(result) && result.id !== "")) {
             return;
@@ -193,21 +216,15 @@
           }
         });
 
-        // The list is attached to <body>, so mark the single selects' lists for styling:
-        if (!this.multiple) {
-          inst.$dropdown[0]
-            .querySelector(".select2-dropdown")
-            .classList.add("select2-dropdown--single");
-        }
+        // The list is attached to <body>, so mark it for styling:
+        inst.$dropdown[0]
+          .querySelector(".select2-dropdown")
+          .classList.add(this.multiple ? "select2-dropdown--multiple" : "select2-dropdown--single");
 
-        if (isTree) {
-          inst.$dropdown[0]
-            .querySelector(".select2-dropdown")
-            .classList.add("select2-dropdown--tree");
-
-          // Enter chooses or removes the highlighted option like a click, before select2's Enter, which
-          // only chooses. Without a search, → and ← open and close the highlighted level:
-          inst.$container[0].addEventListener("keydown", (e) => {
+        if (this.multiple) {
+          // Enter chooses or removes the highlighted option like a click (select2's own Enter can't
+          // remove one). In a tree, without a search, → and ← open and close the highlighted level:
+          inst.$dropdown[0].addEventListener("keydown", (e) => {
             const highlighted = inst.$dropdown[0]
               .querySelector(".select2-results__option--highlighted");
             if (!inst.isOpen() || !highlighted) {
@@ -220,7 +237,7 @@
               return;
             }
             const { value } = highlighted.dataset;
-            if (["ArrowRight", "ArrowLeft"].includes(e.key) && !e.target.value &&
+            if (isTree && ["ArrowRight", "ArrowLeft"].includes(e.key) && !e.target.value &&
               childrenOf(value).length && expanded.has(value) === (e.key === "ArrowLeft")) {
               e.preventDefault();
               toggleBranch(value);
@@ -229,28 +246,35 @@
 
           // select2 searches again on keyups its keydown didn't handle, resetting the highlight or
           // opening the list. These keys never change the search:
-          inst.$container[0].addEventListener("keyup", (e) => {
+          inst.$dropdown[0].addEventListener("keyup", (e) => {
             if (["Enter", "ArrowRight", "ArrowLeft"].includes(e.key)) {
               e.stopPropagation();
             }
           }, true);
+        }
 
-          // A "Clear" button instead of select2's own, which can't be reached by keyboard:
+        // A "Clear" button (instead of select2's own, which can't be reached by keyboard). Only in
+        // form fields, where it's styled:
+        if (this.multiple && select.closest(".form-widget")) {
           const clear = document.createElement("button");
           clear.type = "button";
           clear.className = "button button--transparent-button select2-unselect-all";
-          clear.textContent = gettext("Deselect all");
+          clear.textContent = gettext("Clear");
+          clear.title = gettext("Deselect all");
           clear.addEventListener("click", () => {
             options.forEach((option) => {
               option.selected = false;
             });
             $(select).trigger("change.select2");
-            refreshTree();
-            const search = inst.$container[0].querySelector(".select2-search__field");
-            search.placeholder = gettext("Search...");
-            search.focus();
+            // The open list's checkboxes would still show the old choices:
+            inst.close();
+            inst.$container[0].querySelector(".select2-selection").focus();
           });
-          inst.$container[0].before(clear);
+          inst.$container[0].append(clear);
+          // So the chips leave room for the button, whatever its text:
+          new ResizeObserver(() => {
+            inst.$container[0].style.setProperty("--clear-width", `${clear.offsetWidth}px`);
+          }).observe(clear);
           const showClear = () => {
             clear.hidden = !options.some((option) => option.selected);
             clear.disabled = select.disabled;
@@ -259,7 +283,9 @@
           inst.on("enable", showClear);
           inst.on("disable", showClear);
           showClear();
+        }
 
+        if (isTree) {
           // Choosing an option also chooses (and shows) the ones below it:
           $(select).on("select2:select", (e) => {
             const { id } = e.params.data;
@@ -293,21 +319,8 @@
       });
 
     // Translations:
-    const PLACEHOLDER_TEXT = gettext("Search...");
-    const SEARCH_TITLE = gettext(
-      "Type here to start searching in the available options for this setting."
-    );
-    const REMOVE_TITLE = gettext("Click here to remove this selection.");
-
-    // Helper to bind re-init logic to any input element:
-    function bindReinitPlaceholder($input) {
-      // Whenever it's cleared, put the placeholder back:
-      $input.on("input", function () {
-        if (!this.value.trim()) {
-          $(this).attr("placeholder", PLACEHOLDER_TEXT);
-        }
-      });
-    }
+    const SEARCH_LABEL = gettext("Search");
+    const REMOVE_TITLE = gettext("Deselect");
 
     // Helper to apply the "remove selection"-button tooltip:
     function addRemoveTooltip(inst) {
@@ -316,32 +329,18 @@
         .attr("title", REMOVE_TITLE);
     }
 
-    // Initial setup for each instance:
+    // Any pre-rendered "remove selection"-buttons:
     $selects.each(function () {
-      const inst = $(this).data("select2");
-      const $inlineSearch = inst.$container.find(".select2-search__field");
-
-      // Inline-search placeholder + title:
-      $inlineSearch
-        .attr("placeholder", PLACEHOLDER_TEXT)
-        .attr("title", SEARCH_TITLE);
-
-      bindReinitPlaceholder($inlineSearch);
-
-      // Any pre-rendered "remove selection"-buttons:
-      addRemoveTooltip(inst);
+      addRemoveTooltip($(this).data("select2"));
     });
 
-    // Whenever the dropdown opens, set + bind on the dropdown search field:
     $selects.on("select2:open", function () {
       const inst = $(this).data("select2");
-      const $dropdownSearch = inst.$dropdown.find(".select2-search__field");
 
-      $dropdownSearch
-        .attr("placeholder", PLACEHOLDER_TEXT)
-        .attr("title", SEARCH_TITLE);
-
-      bindReinitPlaceholder($dropdownSearch);
+      // select2's search field has no label of its own, only the search icon:
+      inst.$dropdown
+        .find(".select2-search__field")
+        .attr("aria-label", SEARCH_LABEL);
 
       // Also reapply "remove selection"-button tooltips in case dropdown rendering touched them:
       addRemoveTooltip(inst);
@@ -365,13 +364,6 @@
     // After each select/unselect, reapply "remove selection"-button tooltips:
     $selects.on("select2:select select2:unselect", function () {
       addRemoveTooltip($(this).data("select2"));
-    });
-
-    // After each selection change, re-apply to the inline search again because Select2 clears it when you pick something:
-    $selects.on("select2:select select2:unselect", function () {
-      const inst = $(this).data("select2");
-      const $inlineAgain = inst.$container.find(".select2-search__field");
-      $inlineAgain.attr("placeholder", PLACEHOLDER_TEXT);
     });
   });
 })(jQuery);

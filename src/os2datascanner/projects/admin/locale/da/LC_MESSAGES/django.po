@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:56+0100\n"
+"POT-Creation-Date: 2026-12-10 11:25+0100\n"
 "PO-Revision-Date: 2021-08-07 09:10+0200\n"
 "Last-Translator: Magenta Aps\n"
 "Language-Team: 2. sal\n"
@@ -153,11 +153,6 @@ msgstr "Scanningsområde"
 #: adminapp/forms/shared.py
 msgid "File settings"
 msgstr "Filindstillinger"
-
-#: adminapp/forms/shared.py
-#, python-format
-msgid "Choose %(grant)s"
-msgstr "Vælg %(grant)s"
 
 #: adminapp/forms/shared.py
 msgid "Scan all accounts in organization"

@@ -1126,33 +1126,41 @@ input[type="file"]::file-selector-button:hover {
         width: inherit;
 
         .select2-selection {
-          $horizontal_spacing: 0.5rem; // 8px
-          $vertical_spacing: 0.375rem; // 6px
+          $horizontal_spacing: 0.5rem;
+          $vertical_spacing: 0.375rem;
 
-          &--multiple {
-            @include form-input-box-styles;
+          @include form-input-box-styles;
+          @include custom-dropdown-icon;
+
+          padding: 0 !important;
+          border-radius: var(--border-radius-s) !important;
+          cursor: pointer;
+          z-index: auto; // Prevent the "Clear" button from being hidden under the field.
+
+          &::after {
+            display: none;
           }
 
           &--single {
-            @include custom-dropdown-icon;
-
-            &::after,
             .select2-selection__arrow {
               display: none;
             }
-
-            padding: 0 !important;
-            border-radius: var(--border-radius-s) !important;
 
             .select2-selection__rendered {
               align-items: center;
               padding-left: 0.75rem !important;
               font-size: 0.875rem;
             }
+          }
 
-            .select2-selection__placeholder {
-              color: var(--color-icon);
-            }
+          &--multiple .select2-selection__placeholder {
+            align-self: center;
+            margin: 0;
+            padding-left: 0.25rem;
+          }
+
+          &__placeholder {
+            color: var(--color-icon);
           }
 
           &__rendered {
@@ -1160,34 +1168,15 @@ input[type="file"]::file-selector-button:hover {
             flex-wrap: wrap;
 
             gap: $vertical_spacing;
-            padding: $vertical_spacing $horizontal_spacing !important;
+            width: 100% !important;
+            padding: $vertical_spacing calc(2.25rem + var(--clear-width, 0rem))
+              $vertical_spacing $horizontal_spacing !important;
             min-height: var(--ui-control-height--default);
-
-            .select2-search {
-              &--inline {
-                flex-grow: 2;
-                height: calc(
-                  var(--ui-control-height--default) - (#{$vertical_spacing} * 2)
-                ) !important;
-              }
-
-              &__field {
-                width: min(100%, 280px) !important;
-                height: 100% !important;
-                background: var(--color-hover);
-                padding: 0 $horizontal_spacing !important;
-                border-radius: var(--border-radius-xs);
-
-                &::placeholder {
-                  font-style: italic;
-                }
-              }
-            }
           }
 
           &__choice {
             @include form-chip;
-            padding-right: 8px !important; // Ends in the ✕
+            padding-right: 0.5rem !important;
 
             &__remove {
               @include form-chip-icon("close");
@@ -1211,8 +1200,9 @@ input[type="file"]::file-selector-button:hover {
         }
       }
 
-      // Like a native select, the field keeps the focus ring while the list is open:
-      &.select2-container--open .select2-selection--single {
+      // Like a native select, the field keeps the focus ring while its search or list has the focus:
+      &.select2-container--focus .select2-selection,
+      &.select2-container--open .select2-selection {
         box-shadow: var(--box-shadow-focus) !important;
       }
 
@@ -1233,9 +1223,10 @@ input[type="file"]::file-selector-button:hover {
       padding-left: 0.5rem !important;
     }
 
-    // Select2 attaches single selects' lists outside the form (to <body> or the <dialog>),
+    // Select2 attaches the lists outside the form (to <body> or the <dialog>),
     // so they're styled from the root (but nested here, to use the form mixins):
-    @at-root .select2-dropdown--single {
+    @at-root .select2-dropdown--single,
+      .select2-dropdown--multiple {
       $row: 2rem;
       $row-gap: 0.25rem;
       $inset: 0.5rem; // Options' padding, and the search icon's left
@@ -1284,11 +1275,6 @@ input[type="file"]::file-selector-button:hover {
           height: $row;
           padding-left: $inset + $icon + $icon-gap !important;
           outline: none;
-
-          &::placeholder {
-            color: var(--color-icon);
-            opacity: 1;
-          }
 
           // No focus ring. Like a native select, it's kept on the field while the list is open:
           &:focus {
@@ -1342,7 +1328,7 @@ input[type="file"]::file-selector-button:hover {
         }
 
         &[aria-selected="true"] {
-          background-color: var(--color-btn-neutral);
+          background-color: transparent;
 
           &::before {
             content: "check" / "";
@@ -1351,7 +1337,7 @@ input[type="file"]::file-selector-button:hover {
 
         &--highlighted[aria-selected] {
           color: var(--color-text-main);
-          background-color: var(--color-btn-neutral-hover);
+          background-color: var(--color-btn-neutral);
         }
 
         &--action[aria-selected] {
@@ -1404,11 +1390,23 @@ input[type="file"]::file-selector-button:hover {
       }
     }
 
+    // Tinted like the chips (multi-selects have checkboxes instead):
+    @at-root .select2-dropdown--single
+        .select2-results
+        .select2-results__option[aria-selected="true"] {
+      background-color: var(--color-primary-lightest);
+
+      &.select2-results__option--highlighted {
+        background-color: $form-chip-hover-bg;
+      }
+    }
+
     .select2-unselect-all {
       position: absolute;
-      top: 0;
-      right: 0;
-      padding-block: 0;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      padding: 0 0.25rem;
       line-height: 1.25rem;
       font-size: 0.875rem;
 
@@ -1418,17 +1416,17 @@ input[type="file"]::file-selector-button:hover {
       }
     }
 
-    @at-root .select2-dropdown--tree {
-      .select2-results__option--collapsed {
+    @at-root .select2-dropdown--multiple {
+      .select2-results .select2-results__option--collapsed {
         display: none;
       }
 
-      .select2-results__tree-label {
+      .select2-results__label {
         @include layout-horizontal;
       }
 
       .select2-results__tree-toggle,
-      .select2-results__tree-check {
+      .select2-results__check {
         @include flex-center;
 
         flex: none;
@@ -1454,19 +1452,12 @@ input[type="file"]::file-selector-button:hover {
         transform: rotate(90deg);
       }
 
-      // The checkbox shows what's chosen, instead of select2's grey background:
-      .select2-container--default & .select2-results__option {
-        &[aria-selected="true"] {
-          background-color: transparent;
-        }
-
-        &--highlighted[aria-selected] {
-          color: var(--color-text-main);
-          background-color: var(--color-btn-neutral-hover);
-        }
+      // The checkbox shows what's chosen, instead of the checkmark:
+      .select2-container--default & .select2-results__option::before {
+        display: none;
       }
 
-      .select2-results__tree-check {
+      .select2-results__check {
         margin-inline-end: 0.5rem;
         border: 1px solid var(--color-text-secondary);
         border-radius: var(--border-radius-xs);
@@ -1483,7 +1474,7 @@ input[type="file"]::file-selector-button:hover {
         }
       }
 
-      .select2-results__option--mixed .select2-results__tree-check {
+      .select2-results__option--mixed .select2-results__check {
         border-color: var(--color-primary-dark);
 
         &::before {
@@ -1492,8 +1483,7 @@ input[type="file"]::file-selector-button:hover {
         }
       }
 
-      .select2-results__option[aria-selected="true"]
-        .select2-results__tree-check {
+      .select2-results__option[aria-selected="true"] .select2-results__check {
         border-color: var(--color-primary-dark);
         background-color: var(--color-primary-dark);
 
@@ -1504,7 +1494,7 @@ input[type="file"]::file-selector-button:hover {
       }
 
       .select2-results__option--mixed[aria-selected="true"]
-        .select2-results__tree-check::before {
+        .select2-results__check::before {
         content: "remove" / "";
       }
     }
@@ -1597,14 +1587,6 @@ input[type="file"]::file-selector-button:hover {
         appearance: none;
         -webkit-appearance: none;
         -moz-appearance: textfield;
-      }
-
-      &--select {
-        // Empty
-      }
-
-      &--multi-select {
-        // Empty
       }
 
       &--file-upload {
@@ -1725,14 +1707,6 @@ input[type="file"]::file-selector-button:hover {
       }
 
       &__nested {
-        // So "Clear" is placed against the whole option, on the radio's row:
-        position: static;
-
-        // The search inside the field has the focus, not the field itself:
-        .select2-container--focus .select2-selection--multiple {
-          box-shadow: var(--box-shadow-focus);
-        }
-
         &:not(:has(.errorlist)) {
           margin-left: 19px; // Align the select field with the radio label.
         }
