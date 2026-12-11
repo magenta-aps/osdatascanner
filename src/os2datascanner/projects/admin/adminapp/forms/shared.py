@@ -59,6 +59,7 @@ class Groups:
                 [
                     "contacts",
                     "remediators",
+                    "universal_remediators",
                 ],
             ),
             (
@@ -98,23 +99,35 @@ class Excludes:
     ORG_UNITS = ("org_units", "scan_entire_org")
 
 
-class RemediatorSelectMultipleWidget(forms.SelectMultiple):
-    """Select multiple widget with display of universal remediators added."""
-    template_name = "components/admin_widgets/remediator_select_multiple.html"
-
-    def __init__(self, *args, **kwargs):
-        # This is, maybe a little hacky, set in the ScannerForm's __init__
-        self.universal_remediators = None
-        super().__init__(*args, **kwargs)
+class UniversalRemediatorsWidget(forms.Widget):
+    """Read-only chips for the universal remediators in the field's queryset, each linking to the
+    account."""
+    template_name = "components/admin_widgets/universal_remediators.html"
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
-        context['universal_remediators'] = self.universal_remediators
+        context["accounts"] = self.choices.queryset
         return context
 
 
+class PersonSelectMultipleWidget(forms.SelectMultiple):
+    """A select2-based dropdown for accounts or users. The chosen ones are shown as chips with a
+    person icon, and their full name, if they have one, is shown as tooltip."""
+
+    def __init__(self, attrs=None, choices=()):
+        super().__init__({"data-chip-icon": "person", **(attrs or {})}, choices)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        person = getattr(value, "instance", None)
+        if person and (full_name := person.get_full_name()) and full_name != str(person):
+            option["attrs"]["title"] = full_name
+        return option
+
+
 class OrgUnitSelectMultipleWidget(forms.SelectMultiple):
-    """Select multiple for organizational units, whose options carry their parent and depth."""
+    """A select2-based dropdown for organizational units, whose options carry their parent and
+    depth."""
 
     def __init__(self, *args, **kwargs):
         # Set by ScanScopeMixin: {unit pk: (parent pk, depth)}
@@ -130,8 +143,8 @@ class OrgUnitSelectMultipleWidget(forms.SelectMultiple):
 
 
 class GrantSelectWidget(forms.Select):
-    """A select2-based grant dropdown whose list ends with a "Create new …" action, opening the
-    create-grant modal, if the user has the permission to create grants. create_url, can_add,
+    """A select2-based dropdown for grants, whose list ends with a "Create new …" action, opening
+    the create-grant modal, if the user has the permission to create grants. create_url, can_add,
     and labels are set in the ScannerForm's __init__, since they depend on the selected
     organization and the user."""
     template_name = "components/admin_widgets/grant_select.html"
@@ -300,17 +313,27 @@ class ScanScopeMixin(forms.Form):
 class ScannerForm(GroupingModelForm):
     remediators = forms.ModelMultipleChoiceField(
                     label=_("Remediators"),
-                    queryset=Account.objects.all(),  # Take org into consideration
+                    queryset=Account.objects.all(),  # Narrowed to the organization in __init__
                     required=False,
-                    widget=RemediatorSelectMultipleWidget(attrs={
+                    widget=PersonSelectMultipleWidget(attrs={
                         "hx-swap-oob": "true"
                     }))
+
+    # NOTE: This is display only and not a model field.
+    universal_remediators = forms.ModelMultipleChoiceField(
+                    label=_("Universal remediators"),
+                    help_text=_("Universal remediators are automatically assigned as "
+                                "remediators for all scanner jobs in their organization."),
+                    queryset=Account.objects.none(),
+                    required=False,
+                    disabled=True,
+                    widget=UniversalRemediatorsWidget)
 
     contacts = forms.ModelMultipleChoiceField(
                     label=_("Contacts"),
                     queryset=User.objects.all(),
                     required=False,
-                    widget=forms.SelectMultiple(attrs={
+                    widget=PersonSelectMultipleWidget(attrs={
                         "hx-swap-oob": "true"
                     }))
 
@@ -394,15 +417,11 @@ class ScannerForm(GroupingModelForm):
             organization=self.org).exclude(
                 aliases___alias_type=AliasType.REMEDIATOR.value, aliases___value=0)
 
-        # This might seem a litle hacky - but Django really doesn't want widgets to know
-        # anything about view context data, and as so, this seems like the best option currently
-        # as long as we don't want to take more control over how we render the form.
-        self.fields["remediators"].widget.universal_remediators = Account.objects.filter(
-            Q(organization=self.org)
-            &
-            Q(aliases___alias_type=AliasType.REMEDIATOR)
-            & Q(aliases___value=0)
-        )
+        self.fields["universal_remediators"].queryset = Account.objects.filter(
+            organization=self.org,
+            aliases___alias_type=AliasType.REMEDIATOR,
+            aliases___value=0,
+        ).select_related("organization")
 
         self.fields["contacts"].queryset = get_possible_contacts(
             Organization.objects.filter(pk=self.org.pk))

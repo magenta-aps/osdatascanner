@@ -1,12 +1,25 @@
 # Changelog
 
-## Version 3.3x.x xx December 2026
+## Version 3.3x.x xth xxx 202x
+
+""
 
 ### New in this release
 
 - The report module `Organization`s receive the hostname, Keycloak realm, single sign-on status
 and slug of their admin counterparts. After upgrading, run `django-admin broadcast --update-orgs`
 in admin to send them for existing organizations.
+
+### General improvements
+
+- Chips in the new scanner job forms now share one visual identity:
+  - Removable chips: The "x" button has been moved from left to right.
+  - Person chips: A "person"-icon on the left, label is username, full name is shown on hover.
+
+### Bugfixes
+
+- The universal remediator field is no longer squished in next to the regular remediator dropdown
+  in Django forms.
 
 ## Version 3.34.2 8th December 2026
 
