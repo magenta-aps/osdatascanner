@@ -11,6 +11,7 @@ import os
 import sys
 import structlog
 
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
 from os2datascanner.utils.toml_configuration import get_3_layer_config
 
@@ -73,6 +74,39 @@ def _process_locales(configuration, placeholder, directory):
         ]
 
 
+def _process_database_role(configuration: dict) -> None:
+    """Puts the credentials of the role named by OSDS_DATABASE_ROLE into DATABASES.default.
+
+    The role defaults to background. Without web and background users, every role keeps
+    DATABASES.default. Sets DATABASE_OWNER. Raises ImproperlyConfigured for an unknown role,
+    when only one role user is set, or when the owner, web and background users are not all
+    different.
+    """
+    role = os.environ.get("OSDS_DATABASE_ROLE", "background")
+    if role not in ("owner", "web", "background"):
+        raise ImproperlyConfigured(f"Unknown OSDS_DATABASE_ROLE {role!r}")
+    web_user = configuration["WEB_DATABASE_USER"]
+    background_user = configuration["BACKGROUND_DATABASE_USER"]
+    if bool(web_user) != bool(background_user):
+        raise ImproperlyConfigured(
+            "WEB_DATABASE_USER and BACKGROUND_DATABASE_USER must both be set or both be empty"
+        )
+
+    default = configuration["DATABASES"]["default"]
+    if web_user and len({default["USER"], web_user, background_user}) < 3:
+        raise ImproperlyConfigured(
+            "DATABASES.default.USER, WEB_DATABASE_USER and BACKGROUND_DATABASE_USER"
+            " must be different users"
+        )
+    configuration["DATABASE_OWNER"] = default["USER"]
+    if role != "owner" and web_user:
+        default.update(
+            USER=configuration[f"{role.upper()}_DATABASE_USER"],
+            PASSWORD=configuration[f"{role.upper()}_DATABASE_PASSWORD"],
+        )
+    logger.info("selecting database role", role=role, user=default["USER"])
+
+
 def process_toml_conf_for_django(parent_path, module, sys_var, user_var):
     # Specify file paths
     settings_dir = os.path.abspath(os.path.dirname(module.__file__))
@@ -82,6 +116,7 @@ def process_toml_conf_for_django(parent_path, module, sys_var, user_var):
 
     _process_directory_configuration(config, "*", parent_path)
     _process_locales(config, "*", parent_path)
+    _process_database_role(config)
     # Must come before _set_constants
     # Prepend our apps (so their templates have priority):
     # NB! Only needs to be conditional until report module is updated as well

@@ -162,7 +162,17 @@ services:
       context: .
       dockerfile: docker/base/Dockerfile
       target: admin
-    command: ["python", "manage.py", "migrate"]
+    # Dev only: creates the database roles as the postgres superuser, as they must exist before
+    # migrate grants them row access. Deployments create the roles separately and don't give
+    # migrate superuser credentials, see docs/configuration.md.
+    command: [
+      "bash", "-c",
+      "python manage.py database_roles apply --superuser postgres && python manage.py migrate"
+    ]
+    environment:
+      - OSDS_DATABASE_ROLE=owner
+      # Password of the postgres superuser in dev-environment/db.env
+      - PGPASSWORD=os2datascanner
     volumes:
       - *admin_user_settings_vol
       - *engine_user_settings_vol
@@ -313,7 +323,17 @@ services:
       context: .
       dockerfile: docker/base/Dockerfile
       target: report
-    command: ["python", "manage.py", "migrate"]
+    # Dev only: creates the database roles as the postgres superuser, as they must exist before
+    # migrate grants them row access. Deployments create the roles separately and don't give
+    # migrate superuser credentials, see docs/configuration.md.
+    command: [
+      "bash", "-c",
+      "python manage.py database_roles apply --superuser postgres && python manage.py migrate"
+    ]
+    environment:
+      - OSDS_DATABASE_ROLE=owner
+      # Password of the postgres superuser in dev-environment/db.env
+      - PGPASSWORD=os2datascanner
     tty:
       true
     volumes:

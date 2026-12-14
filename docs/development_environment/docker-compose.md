@@ -126,8 +126,9 @@ The web interface can be reached on: http://localhost:8030
 
 #### `admin_migrate`
 
-Responsible for applying database migrations from
-everything in the "admin" project.
+Creates the web and background database roles of the "admin" project with
+`database_roles apply`, connecting as the `postgres` superuser, then applies
+database migrations from everything in the "admin" project as the database owner.
 
 #### `frontend`
 
@@ -135,8 +136,9 @@ Builds and bundles different frontend static files.
 
 #### `report_migrate`
 
-Responsible for applying database migrations from
-everything in the "report" project.
+Creates the web and background database roles of the "report" project with
+`database_roles apply`, connecting as the `postgres` superuser, then applies
+database migrations from everything in the "report" project as the database owner.
 
 ### Test data sources
 

@@ -8,6 +8,8 @@ import django
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'os2datascanner.projects.admin.settings')
+# Webservers connect as the web database role, see docs/configuration.md
+os.environ["OSDS_DATABASE_ROLE"] = "web"
 
 django.setup()
 
