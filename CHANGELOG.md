@@ -10,6 +10,12 @@
 and slug of their admin counterparts. After upgrading, run `django-admin broadcast --update-orgs`
 in admin to send them for existing organizations.
 
+- The admin and report modules can connect to their databases with separate web and background
+database roles, so only `migrate` connects as the owner of the tables. The roles are optional
+and configured with the new `WEB_DATABASE_*` and `BACKGROUND_DATABASE_*` settings, and the new
+`database_roles` command creates and checks them. See the database roles section of the
+configuration documentation.
+
 ### General improvements
 
 - Chips in the new scanner job forms now share one visual identity:
@@ -29,7 +35,6 @@ in admin to send them for existing organizations.
 
 - Text and CSV files that aren't UTF-8 (such as Excel's plain CSV export or older Notepad files)
   are now scanned, instead of being treated as containing no text.
-
 
 ## Version 3.34.2 8th December 2026
 
