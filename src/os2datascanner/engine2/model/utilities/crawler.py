@@ -155,7 +155,8 @@ class WebCrawler(Crawler):
             url = url[:hp]
 
         if (any(url.startswith(f"{scheme}:") for scheme in ("http", "https",))
-                and not any(url.startswith(excl) for excl in self.exclusions)):
+                and not any(url.startswith(excl) for excl in self.exclusions)
+                and self.is_crawlable(url)):
             return super().add(url, ttl, **hints)
 
     def _is_allowed_scheme(self, url_s: SplitResult) -> bool:
@@ -166,7 +167,7 @@ class WebCrawler(Crawler):
             and (url_s.scheme == base_scheme
                  or (base_scheme == "http" and url_s.scheme == "https")))
 
-    def is_local(self, url: str):
+    def is_local(self, url: str) -> bool:
         """Indicates whether or not the given URL belongs to the same domain
         as the base URL of this WebCrawler (or a sufficiently similar one)."""
         url_s = urlsplit(url)
@@ -196,7 +197,7 @@ class WebCrawler(Crawler):
             and bool(base)
             and (host == base or host.endswith(f".{base}")))
 
-    def is_crawlable(self, url: str):
+    def is_crawlable(self, url: str) -> bool:
         """Indicates whether or not the given URL is potentially a target for
         recursive exploration by this WebCrawler."""
         url_s = urlsplit(url)
@@ -207,9 +208,8 @@ class WebCrawler(Crawler):
                  or url_s.path.startswith(surl_s.path)))
 
     def _handle_outlink(self, new_ttl, element, link):
-        # We only care about local links *covered by this crawler* (and remote
-        # links, so they can be checked)
-        if self.is_crawlable(link.url) or not self.is_local(link.url):
+        # We only care about local links *covered by this crawler*
+        if self.is_crawlable(link.url):
             extra_hints = {}
             if self._allow_element_hints:
                 if (title := element.get("data-title")):
@@ -219,7 +219,7 @@ class WebCrawler(Crawler):
             self.add(link.url, new_ttl, **extra_hints)
 
     def visit_one(self, url: str, ttl: int, hints):  # noqa CCR001
-        if ttl > 0 and self.is_crawlable(url) and not self._frozen:
+        if not self._frozen:
             response = self.head(url)
             if response.status_code == 405 or (
                     response.status_code == 200 and "content-type" not in response.headers):

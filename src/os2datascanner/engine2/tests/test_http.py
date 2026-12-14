@@ -178,8 +178,8 @@ hint_site = {
     ),
     "urls": [
         "http://localhost:64346/inline-hints/",
-        "https://example.com.443.ezproxy.example.org/index.html",
-        "https://example.com.443.ezproxy.example.org/resources/ns.html",
+        "http://localhost:64346/inline-hints/proxied/index.html",
+        "http://localhost:64346/inline-hints/proxied/resources/ns.html",
     ],
     "presentation_urls": [
         "http://localhost:64346/inline-hints/",
@@ -741,26 +741,18 @@ class Engine2HTTPExplorationTest(Engine2HTTPSetup, unittest.TestCase):
         self.assertEqual(self._crawl(source), [])
 
     def test_redirect_to_sibling_subdomain_without_head_is_not_scanned(self):
+        # Redirects to cdn.localhost, a sibling of intranet.localhost, not a child
         source = WebSource("http://intranet.localhost:64346/media/nohead/doc.pdf")
 
-        with resolve_any_to_localhost(), SourceManager() as sm:
-            [handle] = source.handles(sm)
-
-        self.assertEqual(
-                handle.presentation_url, "http://cdn.localhost:64346/media/nohead/doc.pdf")
-        self.assertNotIn(handle, source)
+        self.assertEqual(self._crawl(source), [])
 
     def test_redirect_to_foreign_domain_is_not_scanned(self):
-        """A redirect off the site produces only the (out-of-source) target"""
+        """A redirect off the site produces nothing"""
+
+        # The test server redirects this to http://example.org/watch
         source = WebSource("http://localhost:64346/video")
 
-        with resolve_any_to_localhost(), SourceManager() as sm:
-            [handle] = source.handles(sm)
-
-        self.assertEqual(handle.presentation_url, "http://example.org/watch")
-        # The processor skips handles outside the scan's source, so this is
-        # what keeps the foreign target from being scanned
-        self.assertNotIn(handle, source)
+        self.assertEqual(self._crawl(source), [])
 
     def test_redirect_to_excluded_subdomain_target_is_not_scanned(self):
         source = WebSource(
@@ -771,16 +763,11 @@ class Engine2HTTPExplorationTest(Engine2HTTPSetup, unittest.TestCase):
 
     def test_redirect_to_sibling_subdomain_is_not_scanned(self):
         """A scanner rooted on a subdomain doesn't claim its siblings' files"""
+        # Redirects to cdn.localhost, a sibling of intranet.localhost, not a child
         source = WebSource(
                 "http://intranet.localhost:64346/media/doc.pdf")
 
-        with resolve_any_to_localhost(), SourceManager() as sm:
-            [handle] = source.handles(sm)
-
-        self.assertEqual(handle.presentation_url, "http://cdn.localhost:64346/media/doc.pdf")
-        # The processor skips handles outside the scan's source, so this is
-        # what keeps the sibling's file from being scanned
-        self.assertNotIn(handle, source)
+        self.assertEqual(self._crawl(source), [])
 
     def test_source_with_path(self):
         "Test that new handles are created correctly if the source contains a path"

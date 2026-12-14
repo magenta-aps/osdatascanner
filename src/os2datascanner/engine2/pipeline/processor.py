@@ -81,15 +81,20 @@ def message_received(  # noqa: CCR001
     )
 
     try:
+        # The order of operations here matters. We should do whatever checks we can, before we
+        # try to communicate with the resource.
+        if should_abort and should_abort():
+            return
+
+        if conversion.handle not in conversion.scan_spec.source:
+            return  # handle points outside original scan_spec source, do nothing.
+
         if _check and not tr.run(check, sm, conversion.handle):
             yield messages.ContentMissingMessage(
                     scan_tag=conversion.scan_spec.scan_tag,
                     handle=conversion.handle)
             # stop the generator immediately
             return
-
-        if conversion.handle not in conversion.scan_spec.source:
-            return  # handle points outside original scan_spec source, do nothing.
 
         fail_percent = settings.pipeline["processor"]["fail_percentage"]
         if (fail_percent and settings.DEBUG

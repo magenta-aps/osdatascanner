@@ -36,6 +36,10 @@ configuration documentation.
 - Text and CSV files that aren't UTF-8 (such as Excel's plain CSV export or older Notepad files)
   are now scanned, instead of being treated as containing no text.
 
+- Webscans no longer request websites outside the scanned site. Links and redirects to other
+  domains were previously requested before being discarded, which could get the scanner
+  rate-limited by those sites and slow the scan down for no good reason.
+
 ## Version 3.34.2 8th December 2026
 
 "No Longer a Snowflake ❄️"
