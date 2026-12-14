@@ -181,6 +181,16 @@ class TestGrantRowAccess:
 
             assert not Group.objects.filter(pk=group.pk).exists()
 
+    def test_migrate_restores_row_access(self, roles, settings):
+        settings.WEB_DATABASE_USER, settings.BACKGROUND_DATABASE_USER = roles
+        with connection.cursor() as cursor:
+            cursor.execute("REVOKE INSERT ON auth_group FROM waterdeep_web")
+
+            call_command("migrate", verbosity=0)
+
+            cursor.execute(MISSING_TABLE_PRIVILEGES, [roles])
+            assert cursor.fetchall() == []
+
 
 @pytest.fixture
 def superuser(monkeypatch) -> str:

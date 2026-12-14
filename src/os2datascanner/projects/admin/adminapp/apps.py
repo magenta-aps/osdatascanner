@@ -6,9 +6,12 @@
 from typing import override
 
 from django.apps import AppConfig
-from django.db.models.signals import pre_migrate
+from django.db.models.signals import post_migrate, pre_migrate
 
-from os2datascanner.projects.utils.database_roles import refuse_migrate_unless_owner
+from os2datascanner.projects.utils.database_roles import (
+    grant_row_access_after_migrate,
+    refuse_migrate_unless_owner,
+)
 
 
 class AdminappConfig(AppConfig):
@@ -20,3 +23,4 @@ class AdminappConfig(AppConfig):
     @override
     def ready(self) -> None:
         pre_migrate.connect(refuse_migrate_unless_owner, sender=self)
+        post_migrate.connect(grant_row_access_after_migrate, sender=self)

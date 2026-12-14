@@ -119,6 +119,14 @@ def refuse_migrate_unless_owner(using: str, **kwargs) -> None:
         )
 
 
+def grant_row_access_after_migrate(using: str, **kwargs) -> None:
+    """post_migrate handler that grants the configured roles row access as the owner."""
+    if using == DEFAULT_DB_ALIAS and (roles := configured_roles()):
+        grant_row_access(
+            connections[using], [user for user, _, _ in roles], settings.DATABASE_OWNER
+        )
+
+
 def create_roles(connection: Psycopg2Connection) -> None:
     """Creates or updates the configured roles and grants them row access. Needs a superuser."""
     database = sql.Identifier(connection.info.dbname)
