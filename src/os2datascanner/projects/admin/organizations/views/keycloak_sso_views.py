@@ -7,13 +7,16 @@ from typing import override
 
 import structlog
 from django.conf import settings
+from django.contrib import messages
+from django.core.exceptions import ImproperlyConfigured
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 
 from django.views.generic import CreateView, UpdateView, TemplateView
 from django.forms import ModelForm
 from django.utils.timezone import now
+from requests import RequestException
 from os2datascanner.projects.admin.organizations.utils import get_user_org_or_404
 from os2datascanner.projects.admin.import_services.keycloak_services import (
         create_realm)
@@ -28,6 +31,23 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.reverse import reverse_lazy
 
 logger = structlog.get_logger("import_services")
+
+
+def try_sync_report_client(request: HttpRequest, realm: Realm) -> bool:
+    """Creates or updates the report client in @realm, which marks single sign-on
+    as enabled for its Organization in the report module. Logs the cause, shows the
+    user an error and returns False if that fails."""
+    try:
+        KeycloakClient.sync_report_client(realm)
+    except (ImproperlyConfigured, RequestException):
+        logger.exception("Could not set up the report client in Keycloak",
+                         realm=realm.realm_id)
+        messages.error(request, _(
+            "Single sign-on was saved, but could not be fully activated. Save again,"
+            " and contact your system administrator if it keeps failing."),
+            extra_tags="manual_close")
+        return False
+    return True
 
 
 def handle_idp_mappers(form, idp_mappers):
@@ -193,21 +213,21 @@ class SSOCreateView(LoginRequiredMixin, FetchMetadataUrlMixin, CreateView):
 
         return context
 
-    def form_valid(self, form):
+    @override
+    def form_valid(self, form: IdPForm) -> HttpResponse:
         realm = self.kwargs["realm"]
         form.instance.realm = realm
         org = self.kwargs["organization"]
 
-        # Create a Keycloak client - That's what represents the report module as a "resource".
-        keycloak_client, client_created = KeycloakClient.objects.get_or_create(
-            realm=realm,
-            client_id=settings.OIDC_RP_CLIENT_ID,
-            root_url=settings.REPORT_URL
-        )
-
-        if client_created:
-            logger.info("Creating Keycloak Client")
-            keycloak_client.create_keycloak_client()
+        # Checked before any Keycloak change, as the report client is set up last
+        if KeycloakClient.lacks_shared_secret(realm):
+            logger.error(
+                "OIDC_RP_CLIENT_SECRET must be set in admin and report when several"
+                " realms have a report client", realm=realm.realm_id)
+            form.add_error(None, _(
+                "Single sign-on cannot be set up for this organization yet, because a"
+                " system setting is missing. Contact your system administrator."))
+            return self.form_invalid(form)
 
         # LDAP-based import requires a different flow: Keycloak User Federation.
         if org.client.import_source == ImportSource.LDAP:
@@ -230,6 +250,10 @@ class SSOCreateView(LoginRequiredMixin, FetchMetadataUrlMixin, CreateView):
         form_valid = super().form_valid(form)
         handle_idp_mappers(form, idp_mappers)
 
+        # Last, so single sign-on is only marked as enabled in the report module once
+        # the realm is set up
+        if not try_sync_report_client(self.request, realm):
+            return HttpResponseRedirect(reverse_lazy("edit-sso", kwargs={"org_id": org.pk}))
         return form_valid
 
 
@@ -298,7 +322,8 @@ class SSOUpdateView(LoginRequiredMixin, FetchMetadataUrlMixin, UpdateView):
 
         return context
 
-    def form_valid(self, form):
+    @override
+    def form_valid(self, form: IdPForm) -> HttpResponse:
         # Means that the Identity Provider form has changed - not including mappers-
         if form.has_changed():
             if auth_flow := form.instance.realm.authentication_flows.first():
@@ -310,7 +335,13 @@ class SSOUpdateView(LoginRequiredMixin, FetchMetadataUrlMixin, UpdateView):
 
         handle_idp_mappers(form, idp_mappers)
 
-        return super().form_valid(form)
+        form_valid = super().form_valid(form)
+        # Sets up a report client that failed to be created along with single sign-on
+        realm = form.instance.realm
+        if (not realm.clients.filter(client_id=settings.OIDC_RP_CLIENT_ID).exists()
+                and not try_sync_report_client(self.request, realm)):
+            return HttpResponseRedirect(self.request.path)
+        return form_valid
 
 
 class SSOErrorView(LoginRequiredMixin, TemplateView):

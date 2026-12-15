@@ -4,9 +4,11 @@
 # obtain one at http://mozilla.org/MPL/2.0/.
 
 from enum import Enum
+from urllib.parse import urlsplit
 
 import structlog
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -164,20 +166,50 @@ class KeycloakClient(models.Model):
 
     redirect_uri = models.CharField(max_length=255, default="*")
 
-    def create_keycloak_client(self):
-        # Root url = Hostname
-        # Valid redirect /* (anything appended to hostname)
-        # Rest are default settings
-        return self.realm.make_caller().post(
-                "/clients",
-                json={
-                    "protocol": self.protocol,
-                    "clientId": self.client_id,
-                    # TODO: Be careful here.. If rootUrl has a trailing /,
-                    # you can't have one in your redirect
-                    "rootUrl": self.root_url,
-                    "redirectUris": [self.redirect_uri],
-                })
+    @classmethod
+    def lacks_shared_secret(cls, realm: Realm) -> bool:
+        """Returns whether OIDC_RP_CLIENT_SECRET must be set before @realm can get a
+        report module client. It is optional until another realm has one too."""
+        if settings.OIDC_RP_CLIENT_SECRET:
+            return False
+        other_clients = cls.objects.exclude(realm=realm)
+        return other_clients.filter(client_id=settings.OIDC_RP_CLIENT_ID).exists()
+
+    @classmethod
+    def sync_report_client(cls, realm: Realm) -> "KeycloakClient":
+        """Creates the report client in @realm in Keycloak and admin, or updates its
+        secret. A client that only one of them has is created in the other."""
+        client = (cls.objects.filter(realm=realm, client_id=settings.OIDC_RP_CLIENT_ID).first()
+                  or cls(realm=realm, client_id=settings.OIDC_RP_CLIENT_ID))
+        if not client.pk and cls.lacks_shared_secret(realm):
+            raise ImproperlyConfigured(
+                "OIDC_RP_CLIENT_SECRET must be set when several realms have a report client")
+        caller = realm.make_caller()
+        existing = caller.get("/clients", params={"clientId": client.client_id}).json()
+
+        # Without a secret, the client type is left to Keycloak. Keycloak makes a client
+        # public unless told otherwise, and ignores a public client's secret.
+        body = {}
+        if settings.OIDC_RP_CLIENT_SECRET:
+            body = {"publicClient": False, "secret": settings.OIDC_RP_CLIENT_SECRET}
+        if existing:
+            if not client.pk:
+                client.root_url = existing[0].get("rootUrl", "")
+            if body:
+                caller.put(f"/clients/{existing[0]['id']}", json=body)
+        else:
+            client.root_url = settings.REPORT_URL
+            # Keycloak rejects a root URL without a scheme, such as REPORT_URL's default "*"
+            if urlsplit(client.root_url).scheme:
+                body["rootUrl"] = client.root_url
+            caller.post("/clients", json=body | {
+                "protocol": client.protocol,
+                "clientId": client.client_id,
+                "redirectUris": [client.redirect_uri],
+            })
+
+        client.save()
+        return client
 
 
 class IdentityProvider(models.Model):

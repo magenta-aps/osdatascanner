@@ -23,6 +23,7 @@ SESSION_COOKIE_NAME = "admin_sessionid"
 
 # [keycloak]
 KEYCLOAK_BASE_URL = "http://localhost:8090"
+OIDC_RP_CLIENT_SECRET = "dev-report-secret"
 KEYCLOAK_ADMIN_SECRET = "thisIsNotASecret"
 
 # [Prometheus pushgateway]

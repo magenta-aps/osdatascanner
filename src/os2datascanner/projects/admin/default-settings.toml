@@ -62,8 +62,11 @@ REPORT_URL = "*"
 KEYCLOAK_BASE_URL = ""
 KEYCLOAK_ADMIN_CLIENT = "os2datascanner_admin"
 KEYCLOAK_ADMIN_SECRET = ""
-# It's important that this corresponds to the same value in the report module!
+# It's important that these correspond to the same values in the report module!
 OIDC_RP_CLIENT_ID = "OSdatascanner Report"
+# Secret given to the report client of every realm, which makes it confidential. When empty,
+# Keycloak's default client type applies.
+OIDC_RP_CLIENT_SECRET = ""
 OIDC_CREATE_USER = false
 
 # [msgraph]
