@@ -457,7 +457,14 @@ class AuthenticationFlow(models.Model):
                               related_name='authentication_flows',
                               editable=False)
 
-    flow_name = models.CharField(max_length=255, unique=True)
+    # Keycloak flow aliases are unique per realm
+    flow_name = models.CharField(max_length=255)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["realm", "flow_name"], name="unique_flow_name_per_realm"),
+        ]
 
     def create_LDAP_auth_flow(self):
         return self.realm.make_caller().post(

@@ -12,13 +12,15 @@ from django.conf import settings
 from django.contrib.messages import get_messages
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.management import CommandError, call_command
+from django.db import IntegrityError, transaction
 from django.forms import modelform_factory
 from django.urls import reverse
 from django.utils.timezone import now
 
 from os2datascanner.projects.admin.core.models.client import ImportSource
 
-from os2datascanner.projects.admin.import_services.models import IdentityProvider, Realm
+from os2datascanner.projects.admin.import_services.models import (
+    AuthenticationFlow, IdentityProvider, Realm)
 from os2datascanner.projects.admin.import_services.models.realm import KeycloakClient
 from os2datascanner.projects.admin.organizations.broadcast_bulk_events import BulkUpdateEvent
 from os2datascanner.projects.admin.organizations.models import organization as organization_module
@@ -216,6 +218,19 @@ class TestSyncReportClient:
         KeycloakClient.sync_report_client(waterdeep_realm)
 
         assert "rootUrl" not in keycloak.clients[0]
+
+
+@pytest.mark.django_db
+class TestAuthenticationFlow:
+
+    def test_flow_name_is_unique_per_realm(self, waterdeep_realm, baldurs_gate_org):
+        baldurs_gate_realm = Realm.objects.create(
+            realm_id="baldurs-gate", organization=baldurs_gate_org, last_modified=now())
+        AuthenticationFlow.objects.create(realm=waterdeep_realm, flow_name="NON-FEDERATED")
+
+        AuthenticationFlow.objects.create(realm=baldurs_gate_realm, flow_name="NON-FEDERATED")
+        with pytest.raises(IntegrityError), transaction.atomic():
+            AuthenticationFlow.objects.create(realm=waterdeep_realm, flow_name="NON-FEDERATED")
 
 
 @pytest.mark.django_db
