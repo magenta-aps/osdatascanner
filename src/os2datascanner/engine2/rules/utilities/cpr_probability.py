@@ -70,7 +70,7 @@ def get_birth_date(cpr: str) -> date:
         else:
             year += 2000
     elif year_check == 9:
-        if year > 37:
+        if year >= 37:
             year += 1900
         else:
             year += 2000

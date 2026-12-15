@@ -40,6 +40,9 @@ configuration documentation.
   domains were previously requested before being discarded, which could get the scanner
   rate-limited by those sites and slow the scan down for no good reason.
 
+- CPR numbers with birth year 37 and a 9 as the seventh digit are now found, instead of being
+  read as born in 2037 and thrown out by the probability check.
+
 ## Version 3.34.2 8th December 2026
 
 "No Longer a Snowflake ❄️"
