@@ -1,8 +1,8 @@
 # Changelog
 
-## Version 3.3x.x xth xxx 202x
+## Version 3.34.3 15th December 2026
 
-""
+"Yippee-ki-yay ❄️"
 
 ### New in this release
 
