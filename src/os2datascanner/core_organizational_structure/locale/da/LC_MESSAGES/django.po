@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 14:55+0100\n"
+"POT-Creation-Date: 2026-12-15 10:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -197,12 +197,12 @@ msgid "name"
 msgstr "navn"
 
 #: models/organization.py
-msgid "enter a hostname without scheme, port or path"
-msgstr "angiv et værtsnavn uden skema, port eller sti"
-
-#: models/organization.py
 msgid "slug"
 msgstr "slug"
+
+#: models/organization.py
+msgid "enter a hostname without scheme, port or path"
+msgstr "angiv et værtsnavn uden skema, port eller sti"
 
 #: models/organization.py
 msgid "hostname"
