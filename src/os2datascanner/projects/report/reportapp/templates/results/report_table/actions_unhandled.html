@@ -1,6 +1,6 @@
 {# actions_unhandled.html #}
 
-{% extends "components/report_table/row_base.html" %}
+{% extends "results/report_table/row_base.html" %}
 
 {% load i18n l10n %}
 
@@ -20,7 +20,7 @@
                aria-hidden="true">expand_more</i>
           </button>
 
-          {% include "components/report_table/handle_dropdown.html" with choices=resolution_choices %}
+          {% include "results/report_table/handle_dropdown.html" with choices=resolution_choices %}
         </div>
 
       {% else %}

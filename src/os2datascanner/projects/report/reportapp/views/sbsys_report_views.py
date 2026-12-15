@@ -157,7 +157,7 @@ class SBSYSPersonalView(SBSYSReportView):
     """Presents the user with their personal unhandled SBSYS results."""
 
     type = "sbsys-personal"
-    template_name = "report_content--personal_sbsys.html"
+    template_name = "results/sbsys/personal.html"
     report_type = Account.ReportType.PERSONAL_AND_SHARED
 
 
@@ -169,7 +169,7 @@ class SBSYSRemediatorView(SBSYSReportView):
     """Presents a remediator with relevant unhandled SBSYS results."""
 
     type = "sbsys-remediator"
-    template_name = "report_content--remediator_sbsys.html"
+    template_name = "results/sbsys/remediator.html"
     report_type = Account.ReportType.REMEDIATOR
 
     def dispatch(self, request, *args, **kwargs):
@@ -191,7 +191,7 @@ class SBSYSUndistributedView(PermissionRequiredMixin, SBSYSReportView):
     """Presents a superuser with all undistributed unhandled SBSYS results."""
 
     type = "sbsys-undistributed"
-    template_name = "report_content--undistributed_sbsys.html"
+    template_name = "results/sbsys/undistributed.html"
     permission_required = "organizations.view_withheld_results"
 
     def get_base_queryset(self):

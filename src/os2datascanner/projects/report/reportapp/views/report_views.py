@@ -333,7 +333,7 @@ class ReportView(LoginRequiredMixin, ListView):
 class UserReportView(ReportView):
     """Presents the user with their personal unhandled results."""
     type = "personal"
-    template_name = "report_content--personal.html"
+    template_name = "results/personal.html"
 
     @property
     def report_type(self):
@@ -360,7 +360,7 @@ class RemediatorView(ReportView):
     """Presents a remediator with relevant unhandled results."""
 
     type = "remediator"
-    template_name = "report_content--remediator.html"
+    template_name = "results/remediator.html"
     report_type = Account.ReportType.REMEDIATOR
 
     def dispatch(self, request, *args, **kwargs):
@@ -379,7 +379,7 @@ class UndistributedView(PermissionRequiredMixin, ReportView):
 
     type = "undistributed"
     permission_required = "organizations.view_withheld_results"
-    template_name = "report_content--undistributed.html"
+    template_name = "results/undistributed.html"
 
     def get_base_queryset(self):
         # This is the only ReportView subclass that doesn't use Aliases to get
@@ -570,7 +570,7 @@ class OpenMatchView(HTMXEndpointView, DetailView):
 
 
 class ShowMoreMatchesView(HTMXEndpointView, DetailView):
-    template_name = "components/report_table/row_matches_list.html"
+    template_name = "results/report_table/row_matches_list.html"
     model = DocumentReport
 
     def get_context_data(self, **kwargs):

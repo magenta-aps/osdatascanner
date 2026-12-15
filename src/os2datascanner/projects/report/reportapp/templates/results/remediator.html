@@ -1,0 +1,15 @@
+{# results/remediator.html #}
+
+{% extends "results/base.html" %}
+
+{% block content-header %}
+  {% if user.account.is_remediator %}{{ block.super }}{% endif %}
+{% endblock content-header %}
+
+{% block content %}
+  {% if user.account.is_remediator %}
+    {{ block.super }}
+  {% else %}
+    {% include "error_pages/remediator-error-page.html" %}
+  {% endif %}
+{% endblock content %}

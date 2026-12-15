@@ -1,15 +1,12 @@
-{# report_content--undistributed.html #}
+{# results/undistributed.html #}
 
-{% extends "index.html" %}
+{% extends "results/base.html" %}
 
-{% load i18n l10n static %}
+{% load i18n %}
 
 {% block content-header %}
   <div class="content-header__wrapper">
-    <div class="content-header__left">
-      <h1 class="page-title">{% trans "Results" %}</h1>
-      {{ page_obj.paginator.count }} {% trans "results" %}
-    </div>
+    <div class="content-header__left">{{ block.super }}</div>
     <div class="content-header__right">
       {% if perms.organizations.distribute_withheld_results %}
         <button type="button"
@@ -22,12 +19,10 @@
       {% endif %}
     </div>
   </div>
-
 {% endblock content-header %}
 
 {% block content %}
-  {% include "components/report_table/filters.html" %}
-  {% include "components/report_table/table.html" %}
+  {{ block.super }}
 
   {% if perms.organizations.distribute_withheld_results %}
     {% translate "Close the window without releasing results." as close_label %}
