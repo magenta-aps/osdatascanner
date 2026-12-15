@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 14:09+0100\n"
+"POT-Creation-Date: 2026-12-15 15:02+0100\n"
 "Language: Danish\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -187,12 +187,12 @@ msgid "match"
 msgstr "match"
 
 #: organizations/models/account_outlook_setting.py
-#: reportapp/templates/components/report_table/actions_unhandled.html
+#: reportapp/templates/results/report_table/actions_unhandled.html
 msgid "false positive"
 msgstr "falsk positiv"
 
 #: organizations/models/account_outlook_setting.py
-#: reportapp/templates/components/report_table/table.html
+#: reportapp/templates/results/report_table/table.html
 msgid "name"
 msgstr "navn"
 
@@ -217,13 +217,11 @@ msgstr "single sign-on aktiveret"
 msgid "{count} JSON messages imported."
 msgstr "Der blev importeret {count} JSON-beskeder."
 
-#: reportapp/admin.py
-#: reportapp/templates/components/report_table/sbsys/table.html
+#: reportapp/admin.py reportapp/templates/results/report_table/sbsys/table.html
 msgid "case number"
 msgstr "sagsnummer"
 
-#: reportapp/admin.py
-#: reportapp/templates/components/report_table/sbsys/table.html
+#: reportapp/admin.py reportapp/templates/results/report_table/sbsys/table.html
 msgid "case title"
 msgstr "sagstitel"
 
@@ -256,7 +254,7 @@ msgid "time last opened"
 msgstr "tidspunkt åbnet"
 
 #: reportapp/models/documentreport.py
-#: reportapp/templates/components/report_table/table.html
+#: reportapp/templates/results/report_table/table.html
 msgid "path"
 msgstr "sti"
 
@@ -630,12 +628,7 @@ msgstr "Statistik"
 
 #: reportapp/templates/components/navigation/navigation.html
 #: reportapp/templates/leader_statistics_template.html
-#: reportapp/templates/report_content--personal.html
-#: reportapp/templates/report_content--personal_sbsys.html
-#: reportapp/templates/report_content--remediator.html
-#: reportapp/templates/report_content--remediator_sbsys.html
-#: reportapp/templates/report_content--undistributed.html
-#: reportapp/templates/report_content--undistributed_sbsys.html
+#: reportapp/templates/results/base.html
 msgid "Results"
 msgstr "Resultater"
 
@@ -666,8 +659,8 @@ msgid "per page"
 msgstr "pr. side"
 
 #: reportapp/templates/components/pagination/pagination.html
-#: reportapp/templates/components/report_table/toolbar.html
 #: reportapp/templates/components/statistics/results_statistics/charts/doughnut_handled.html
+#: reportapp/templates/results/report_table/toolbar.html
 msgid "of"
 msgstr "af"
 
@@ -751,555 +744,6 @@ msgstr ""
 #: reportapp/templates/components/password/password_reset_form.html
 msgid "Reset my password"
 msgstr "Nulstil min adgangskode"
-
-#: reportapp/templates/components/report_table/actions_handled.html
-#: reportapp/templates/components/report_table/actions_unhandled.html
-#: reportapp/templates/components/report_table/toolbar.html
-msgid ""
-"OSdatascanner will not delete results from the system that was scanned. "
-"Marking a result as handled will only remove the result from OSdatascanner."
-msgstr ""
-"OSdatascanner sletter ikke resultater fra systemet der blev scannet. "
-"Resultatet markeres udelukkende som håndteret i OSdatascanner."
-
-#: reportapp/templates/components/report_table/actions_handled.html
-msgid "edit"
-msgstr "redigér"
-
-#: reportapp/templates/components/report_table/actions_handled.html
-msgid ""
-"Revert the selected handling status for this result. This will remove the "
-"result from the handled tab and return it to the result overview."
-msgstr ""
-"Fortryd den valgte håndteringsstatus for dette resultat. Dette vil fjerne "
-"resultatet fra håndteret-fanen og returnere det til resultat overblikket."
-
-#: reportapp/templates/components/report_table/actions_handled.html
-msgid "revert"
-msgstr "fortryd"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "handle"
-msgstr "håndtér"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-#: reportapp/templates/components/report_table/handle_dropdown.html
-msgid ""
-"You are about to handle this result. This action does not change the file, "
-"that the result is about. Please do not handle a result before action has "
-"been manually taken to the file."
-msgstr ""
-"Du er ved at håndtere det markerede resultat. Denne handling ændrer ikke på "
-"filen, som resultatet handler om. Håndtér venligst ikke et resultat, før du "
-"manuelt har gjort noget ved filen."
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "Handle"
-msgstr "Håndtér"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "More actions"
-msgstr "Flere handlinger"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "Handle this result by marking it as a false positive."
-msgstr "Håndtér resultatet ved at markere det som falsk positiv."
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid ""
-"Pass this result on to a remediator, if you can no longer open or edit the "
-"file."
-msgstr ""
-"Send dette resultat videre til en oprydder, hvis du ikke længere kan åbne "
-"eller redigere filen."
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid ""
-"You are about to pass this result on to a remediator, because you do not "
-"have access to the file. It will no longer be shown to you. Are you sure?"
-msgstr ""
-"Du er ved at sende dette resultat videre til en oprydder, fordi du ikke har "
-"adgang til filen. Det vil ikke længere blive vist for dig. Er du sikker?"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "No access"
-msgstr "Ingen adgang"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "Return this result to its owner."
-msgstr "Returnér dette resultat til ejeren."
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "You are about to return this result to its owner. Are you sure?"
-msgstr "Du er ved at returnere dette resultat til ejeren. Er du sikker?"
-
-#: reportapp/templates/components/report_table/actions_unhandled.html
-msgid "Return to owner"
-msgstr "Returnér til ejer"
-
-#: reportapp/templates/components/report_table/filters.html
-#: reportapp/templates/leader_statistics_template.html
-#: reportapp/views/statistics/utils.py
-msgid "Source Type"
-msgstr "Kildetype"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "Clear"
-msgstr "Ryd"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "All source types"
-msgstr "Alle kildetyper"
-
-#: reportapp/templates/components/report_table/filters.html
-#: reportapp/views/statistics/utils.py
-msgid "Resolution Status"
-msgstr "Håndteringsstatus"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "All resolution statuses"
-msgstr "Alle håndteringsstatusser"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "Scan"
-msgstr "Scan"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "All scannerjobs"
-msgstr "Alle scannerjobs"
-
-#: reportapp/templates/components/report_table/filters.html
-#, python-format
-msgid " Include results, that are less than %(retention_days)s days old "
-msgstr "Inkludér resultater, der er under %(retention_days)s dage gamle"
-
-#: reportapp/templates/components/report_table/filters.html
-msgid "Include results from shared mailboxes"
-msgstr "Inkludér resultater fra fælles mailbokse"
-
-#: reportapp/templates/components/report_table/handle_dropdown.html
-msgid "Change status to"
-msgstr "Skift status til"
-
-#: reportapp/templates/components/report_table/handle_dropdown.html
-msgid "Set status to"
-msgstr "Sæt status til"
-
-#: reportapp/templates/components/report_table/handle_dropdown.html
-msgid "revert handling"
-msgstr "fortryd håndtering"
-
-#: reportapp/templates/components/report_table/mass_delete.html
-#, python-format
-msgid "Deletes the selected %(source_type)s from %(source)s"
-msgstr "Sletter de valgte %(source_type)s fra %(source)s"
-
-#: reportapp/templates/components/report_table/mass_delete.html
-#, python-format
-msgid ""
-"You are about to delete the selected %(source_type)s from %(source)s. "
-"OSdatascanner cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette de valgte %(source_type)s fra %(source)s. Denne handling "
-"kan ikke fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/mass_delete.html
-msgid "delete selected"
-msgstr "slet valgte"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Select result"
-msgstr "Vælg resultat"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Open"
-msgstr "Åbn"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Open folder"
-msgstr "Åbn mappe"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes email from your mailbox"
-msgstr "Sletter email fra din mailboks"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete selected email from your mailbox. OSdatascanner "
-"cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte email fra din mailboks. Denne handling kan ikke "
-"fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Delete"
-msgstr "Slet"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes file from your online drive"
-msgstr "Sletter fil fra dit online drev"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete selected file from your online drive. OSdatascanner "
-"cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte fil fra dit online drev. Denne handling kan ikke "
-"fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes file from the shared drive"
-msgstr "Sletter fil fra dit fælles netværksdrev"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected file from your shared drive. "
-"OSdatascanner cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte fil fra dit fælles netværksdrev. Denne handling "
-"kan ikke fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes mail from Exchange server"
-msgstr "Sletter mail fra din Exchange server"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected mail from your Exchange server. "
-"OSdatascanner cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte mail fra din Exchange server. Denne handling kan "
-"ikke fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes calendar event from Exchange server"
-msgstr "Sletter kalender event fra din Exchange server"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected calendar event from your Exchange "
-"server. OSdatascanner cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte kalender event fra din Exchange server. Denne "
-"handling kan ikke fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes calendar event from Outlook"
-msgstr "Sletter kalender event fra Outlook"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected calendar event from Outlook. "
-"OSdatascanner cannot reverse this action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte kalender event fra Outlook. Denne handling kan "
-"ikke fortrydes i OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes mail from Gmail"
-msgstr "Sletter email fra Gmail"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected mail. OSdatascanner cannot reverse this "
-"action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte email. Denne handling kan ikke fortrydes i "
-"OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Deletes file from Google drive"
-msgstr "Sletter fil fra Google drev"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid ""
-"You are about to delete the selected file. OSdatascanner cannot reverse this "
-"action. Are you sure?"
-msgstr ""
-"Du er ved at slette valgte fil. Denne handling kan ikke fortrydes i "
-"OSdatascanner. Er du sikker?"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Opened for"
-msgstr "Åbnet for"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "show more"
-msgstr "Vis mere"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "show less"
-msgstr "vis mindre"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Copy folder path"
-msgstr "Kopiér sti til mappe"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Copy path"
-msgstr "Kopiér sti"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Copy link"
-msgstr "Kopiér link"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Show/hide matches"
-msgstr "Vis/skjul matches"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Anonymized match"
-msgstr "Anonymiseret match"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Context"
-msgstr "Kontekst"
-
-#: reportapp/templates/components/report_table/row_base.html
-msgid "Probability"
-msgstr "Sandsynlighed"
-
-#: reportapp/templates/components/report_table/row_matches_list.html
-msgid "Show more matches"
-msgstr "Vis flere matches"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "select case"
-msgstr "vælg sag"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "untitled case"
-msgstr "unavngiven sag"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-#, python-format
-msgid ""
-"\n"
-"              %(counter)s finding on this case\n"
-"            "
-msgid_plural ""
-"\n"
-"              %(counter)s findings on this case\n"
-"          "
-msgstr[0] ""
-"\n"
-"              %(counter)s fund på denne sag\n"
-"            "
-msgstr[1] ""
-"\n"
-"              %(counter)s fund på denne sag\n"
-"          "
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Click here to open this case in SBSYS"
-msgstr "Klik her for at åbne den relaterede sag i SBSYS"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "open case"
-msgstr "åbn sag"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Click to copy the case number to the clipboard"
-msgstr "Klik for at kopiere sagsnummeret til udklipsholderen"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Click to copy to clipboard."
-msgstr "Klik for at kopiére til udklipsholderen."
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "unknown"
-msgstr "ukendt"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Reverts this case to unhandled."
-msgstr "Fortryder denne sag til uhåndteret."
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "undo handling"
-msgstr "fortryd håndtering"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Marks this case as handled."
-msgstr "Markerer denne sag som håndteret."
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "handle case"
-msgstr "håndtér sag"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "Show/hide the individual results on this case"
-msgstr "Vis/skjul de enkelte resultater for denne sag"
-
-#: reportapp/templates/components/report_table/sbsys/row_group.html
-msgid "findings"
-msgstr "fund"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-#: reportapp/templates/report_content--personal.html
-#: reportapp/templates/report_content--personal_sbsys.html
-#: reportapp/templates/report_content--remediator.html
-#: reportapp/templates/report_content--remediator_sbsys.html
-#: reportapp/templates/report_content--undistributed.html
-#: reportapp/templates/report_content--undistributed_sbsys.html
-msgid "results"
-msgstr "resultater"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "Select all results."
-msgstr "Vælg alle resultater."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-msgid "deviations"
-msgstr "afvigelser"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-msgid "Sort the results by case number."
-msgstr "Sortér resultaterne efter sagsnummer."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-msgid "Time when the source object was created."
-msgstr "Tidspunkt, hvor kildeobjektet blev oprettet."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-msgid "creation date"
-msgstr "oprettelsesdato"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-msgid "Sort the results by when the source object was created."
-msgstr "Sortér resultaterne efter hvornår kilden blev oprettet."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "Time when the source object was last modified."
-msgstr "Tidspunkt, hvor kildeobjektet sidst blev ændret."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "last modified"
-msgstr "ændringsdato"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "Sort the results by when the source object was last modified."
-msgstr "Sortér resultaterne efter hvornår kilden sidst er blevet ændret."
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "actions"
-msgstr "handlinger"
-
-#: reportapp/templates/components/report_table/sbsys/table.html
-#: reportapp/templates/components/report_table/table.html
-msgid "No results were found"
-msgstr "Der er ingen resultater"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "Show match probability"
-msgstr "Vis sandsynlighed"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "Show/hide all matches"
-msgstr "Vis/skjul alle matches"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "matches"
-msgstr "matches"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "Sort the results by number of matches."
-msgstr "Sortér resultaterne efter antal matches."
-
-#: reportapp/templates/components/report_table/table.html
-msgid "source"
-msgstr "kilde"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "Sort the results by path name."
-msgstr "Sortér resultaterne efter sti navn."
-
-#: reportapp/templates/components/report_table/table.html
-msgid "status"
-msgstr "status"
-
-#: reportapp/templates/components/report_table/table.html
-msgid "Sort the results by resolution status."
-msgstr "Sortér resultater efter håndteringsstatus."
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "edit handle status for selected results"
-msgstr "redigér håndteringsstatus for valgte resultater"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "edit selected"
-msgstr "redigér valgte"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "handle selected results"
-msgstr "håndtér valgte resultater"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "handle selected"
-msgstr "håndtér valgte"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid ""
-"You are about to handle the marked results. This action does not change the "
-"files, that the results are about. Please do not handle a result before "
-"action has been manually taken to the file."
-msgstr ""
-"Du er ved at håndtere de markerede resultater. Denne handling ændrer ikke på "
-"filerne, som resultaterne handler om. Håndtér venligst ikke et resultat, før "
-"du manuelt har gjort noget ved filen."
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "revert handling of selected"
-msgstr "fortryd håndtering af valgte"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "emails"
-msgstr "emails"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "the mailbox"
-msgstr "mailboksen"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "files"
-msgstr "filer"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "the online drive"
-msgstr "online drevet"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "the shared drive"
-msgstr "fællesdrevet"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "the Exchange server"
-msgstr "Exchangeserveren"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "calendar events"
-msgstr "kalender events"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "Outlook"
-msgstr "Outlook"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "gmail"
-msgstr "gmail"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "the Google drive"
-msgstr "Google drevet"
-
-#: reportapp/templates/components/report_table/toolbar.html
-msgid "selected"
-msgstr "valgt"
 
 #: reportapp/templates/components/statistics/employee_template.html
 msgid "The user's false positive rate is unusually high:"
@@ -1638,6 +1082,12 @@ msgstr "Data opdateret for %(age)s siden"
 #: reportapp/templates/leader_statistics_template.html
 msgid "All"
 msgstr "Alle"
+
+#: reportapp/templates/leader_statistics_template.html
+#: reportapp/templates/results/report_table/filters.html
+#: reportapp/views/statistics/utils.py
+msgid "Source Type"
+msgstr "Kildetype"
 
 #: reportapp/templates/leader_statistics_template.html
 msgid "Reset the leader overview"
@@ -2220,13 +1670,549 @@ msgstr ""
 "tidligere matchede emails, skal du bruge \"Kategorisér\"-funktionen på din "
 "<a href=\"%(my-account)s\">profilside</a>."
 
-#: reportapp/templates/report_content--undistributed.html
-#: reportapp/templates/report_content--undistributed_sbsys.html
+#: reportapp/templates/results/base.html
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "results"
+msgstr "resultater"
+
+#: reportapp/templates/results/report_table/actions_handled.html
+#: reportapp/templates/results/report_table/actions_unhandled.html
+#: reportapp/templates/results/report_table/toolbar.html
+msgid ""
+"OSdatascanner will not delete results from the system that was scanned. "
+"Marking a result as handled will only remove the result from OSdatascanner."
+msgstr ""
+"OSdatascanner sletter ikke resultater fra systemet der blev scannet. "
+"Resultatet markeres udelukkende som håndteret i OSdatascanner."
+
+#: reportapp/templates/results/report_table/actions_handled.html
+msgid "edit"
+msgstr "redigér"
+
+#: reportapp/templates/results/report_table/actions_handled.html
+msgid ""
+"Revert the selected handling status for this result. This will remove the "
+"result from the handled tab and return it to the result overview."
+msgstr ""
+"Fortryd den valgte håndteringsstatus for dette resultat. Dette vil fjerne "
+"resultatet fra håndteret-fanen og returnere det til resultat overblikket."
+
+#: reportapp/templates/results/report_table/actions_handled.html
+msgid "revert"
+msgstr "fortryd"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "handle"
+msgstr "håndtér"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+#: reportapp/templates/results/report_table/handle_dropdown.html
+msgid ""
+"You are about to handle this result. This action does not change the file, "
+"that the result is about. Please do not handle a result before action has "
+"been manually taken to the file."
+msgstr ""
+"Du er ved at håndtere det markerede resultat. Denne handling ændrer ikke på "
+"filen, som resultatet handler om. Håndtér venligst ikke et resultat, før du "
+"manuelt har gjort noget ved filen."
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "Handle"
+msgstr "Håndtér"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "More actions"
+msgstr "Flere handlinger"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "Handle this result by marking it as a false positive."
+msgstr "Håndtér resultatet ved at markere det som falsk positiv."
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid ""
+"Pass this result on to a remediator, if you can no longer open or edit the "
+"file."
+msgstr ""
+"Send dette resultat videre til en oprydder, hvis du ikke længere kan åbne "
+"eller redigere filen."
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid ""
+"You are about to pass this result on to a remediator, because you do not "
+"have access to the file. It will no longer be shown to you. Are you sure?"
+msgstr ""
+"Du er ved at sende dette resultat videre til en oprydder, fordi du ikke har "
+"adgang til filen. Det vil ikke længere blive vist for dig. Er du sikker?"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "No access"
+msgstr "Ingen adgang"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "Return this result to its owner."
+msgstr "Returnér dette resultat til ejeren."
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "You are about to return this result to its owner. Are you sure?"
+msgstr "Du er ved at returnere dette resultat til ejeren. Er du sikker?"
+
+#: reportapp/templates/results/report_table/actions_unhandled.html
+msgid "Return to owner"
+msgstr "Returnér til ejer"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "Clear"
+msgstr "Ryd"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "All source types"
+msgstr "Alle kildetyper"
+
+#: reportapp/templates/results/report_table/filters.html
+#: reportapp/views/statistics/utils.py
+msgid "Resolution Status"
+msgstr "Håndteringsstatus"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "All resolution statuses"
+msgstr "Alle håndteringsstatusser"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "Scan"
+msgstr "Scan"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "All scannerjobs"
+msgstr "Alle scannerjobs"
+
+#: reportapp/templates/results/report_table/filters.html
+#, python-format
+msgid " Include results, that are less than %(retention_days)s days old "
+msgstr "Inkludér resultater, der er under %(retention_days)s dage gamle"
+
+#: reportapp/templates/results/report_table/filters.html
+msgid "Include results from shared mailboxes"
+msgstr "Inkludér resultater fra fælles mailbokse"
+
+#: reportapp/templates/results/report_table/handle_dropdown.html
+msgid "Change status to"
+msgstr "Skift status til"
+
+#: reportapp/templates/results/report_table/handle_dropdown.html
+msgid "Set status to"
+msgstr "Sæt status til"
+
+#: reportapp/templates/results/report_table/handle_dropdown.html
+msgid "revert handling"
+msgstr "fortryd håndtering"
+
+#: reportapp/templates/results/report_table/mass_delete.html
+#, python-format
+msgid "Deletes the selected %(source_type)s from %(source)s"
+msgstr "Sletter de valgte %(source_type)s fra %(source)s"
+
+#: reportapp/templates/results/report_table/mass_delete.html
+#, python-format
+msgid ""
+"You are about to delete the selected %(source_type)s from %(source)s. "
+"OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette de valgte %(source_type)s fra %(source)s. Denne handling "
+"kan ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/mass_delete.html
+msgid "delete selected"
+msgstr "slet valgte"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Select result"
+msgstr "Vælg resultat"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Open"
+msgstr "Åbn"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Open folder"
+msgstr "Åbn mappe"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes email from your mailbox"
+msgstr "Sletter email fra din mailboks"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete selected email from your mailbox. OSdatascanner "
+"cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte email fra din mailboks. Denne handling kan ikke "
+"fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Delete"
+msgstr "Slet"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes file from your online drive"
+msgstr "Sletter fil fra dit online drev"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete selected file from your online drive. OSdatascanner "
+"cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte fil fra dit online drev. Denne handling kan ikke "
+"fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes file from the shared drive"
+msgstr "Sletter fil fra dit fælles netværksdrev"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected file from your shared drive. "
+"OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte fil fra dit fælles netværksdrev. Denne handling "
+"kan ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes mail from Exchange server"
+msgstr "Sletter mail fra din Exchange server"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected mail from your Exchange server. "
+"OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte mail fra din Exchange server. Denne handling kan "
+"ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes calendar event from Exchange server"
+msgstr "Sletter kalender event fra din Exchange server"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected calendar event from your Exchange "
+"server. OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte kalender event fra din Exchange server. Denne "
+"handling kan ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes calendar event from Outlook"
+msgstr "Sletter kalender event fra Outlook"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected calendar event from Outlook. "
+"OSdatascanner cannot reverse this action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte kalender event fra Outlook. Denne handling kan "
+"ikke fortrydes i OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes mail from Gmail"
+msgstr "Sletter email fra Gmail"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected mail. OSdatascanner cannot reverse this "
+"action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte email. Denne handling kan ikke fortrydes i "
+"OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Deletes file from Google drive"
+msgstr "Sletter fil fra Google drev"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid ""
+"You are about to delete the selected file. OSdatascanner cannot reverse this "
+"action. Are you sure?"
+msgstr ""
+"Du er ved at slette valgte fil. Denne handling kan ikke fortrydes i "
+"OSdatascanner. Er du sikker?"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Opened for"
+msgstr "Åbnet for"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "show more"
+msgstr "Vis mere"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "show less"
+msgstr "vis mindre"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Copy folder path"
+msgstr "Kopiér sti til mappe"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Copy path"
+msgstr "Kopiér sti"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Copy link"
+msgstr "Kopiér link"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Show/hide matches"
+msgstr "Vis/skjul matches"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Anonymized match"
+msgstr "Anonymiseret match"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Context"
+msgstr "Kontekst"
+
+#: reportapp/templates/results/report_table/row_base.html
+msgid "Probability"
+msgstr "Sandsynlighed"
+
+#: reportapp/templates/results/report_table/row_matches_list.html
+msgid "Show more matches"
+msgstr "Vis flere matches"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "select case"
+msgstr "vælg sag"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "untitled case"
+msgstr "unavngiven sag"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+#, python-format
+msgid ""
+"\n"
+"              %(counter)s finding on this case\n"
+"            "
+msgid_plural ""
+"\n"
+"              %(counter)s findings on this case\n"
+"          "
+msgstr[0] ""
+"\n"
+"              %(counter)s fund på denne sag\n"
+"            "
+msgstr[1] ""
+"\n"
+"              %(counter)s fund på denne sag\n"
+"          "
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Click here to open this case in SBSYS"
+msgstr "Klik her for at åbne den relaterede sag i SBSYS"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "open case"
+msgstr "åbn sag"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Click to copy the case number to the clipboard"
+msgstr "Klik for at kopiere sagsnummeret til udklipsholderen"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Click to copy to clipboard."
+msgstr "Klik for at kopiére til udklipsholderen."
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "unknown"
+msgstr "ukendt"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Reverts this case to unhandled."
+msgstr "Fortryder denne sag til uhåndteret."
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "undo handling"
+msgstr "fortryd håndtering"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Marks this case as handled."
+msgstr "Markerer denne sag som håndteret."
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "handle case"
+msgstr "håndtér sag"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "Show/hide the individual results on this case"
+msgstr "Vis/skjul de enkelte resultater for denne sag"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid "findings"
+msgstr "fund"
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "Select all results."
+msgstr "Vælg alle resultater."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+msgid "deviations"
+msgstr "afvigelser"
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+msgid "Sort the results by case number."
+msgstr "Sortér resultaterne efter sagsnummer."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+msgid "Time when the source object was created."
+msgstr "Tidspunkt, hvor kildeobjektet blev oprettet."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+msgid "creation date"
+msgstr "oprettelsesdato"
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+msgid "Sort the results by when the source object was created."
+msgstr "Sortér resultaterne efter hvornår kilden blev oprettet."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "Time when the source object was last modified."
+msgstr "Tidspunkt, hvor kildeobjektet sidst blev ændret."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "last modified"
+msgstr "ændringsdato"
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "Sort the results by when the source object was last modified."
+msgstr "Sortér resultaterne efter hvornår kilden sidst er blevet ændret."
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "actions"
+msgstr "handlinger"
+
+#: reportapp/templates/results/report_table/sbsys/table.html
+#: reportapp/templates/results/report_table/table.html
+msgid "No results were found"
+msgstr "Der er ingen resultater"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "Show match probability"
+msgstr "Vis sandsynlighed"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "Show/hide all matches"
+msgstr "Vis/skjul alle matches"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "matches"
+msgstr "matches"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "Sort the results by number of matches."
+msgstr "Sortér resultaterne efter antal matches."
+
+#: reportapp/templates/results/report_table/table.html
+msgid "source"
+msgstr "kilde"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "Sort the results by path name."
+msgstr "Sortér resultaterne efter sti navn."
+
+#: reportapp/templates/results/report_table/table.html
+msgid "status"
+msgstr "status"
+
+#: reportapp/templates/results/report_table/table.html
+msgid "Sort the results by resolution status."
+msgstr "Sortér resultater efter håndteringsstatus."
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "edit handle status for selected results"
+msgstr "redigér håndteringsstatus for valgte resultater"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "edit selected"
+msgstr "redigér valgte"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "handle selected results"
+msgstr "håndtér valgte resultater"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "handle selected"
+msgstr "håndtér valgte"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid ""
+"You are about to handle the marked results. This action does not change the "
+"files, that the results are about. Please do not handle a result before "
+"action has been manually taken to the file."
+msgstr ""
+"Du er ved at håndtere de markerede resultater. Denne handling ændrer ikke på "
+"filerne, som resultaterne handler om. Håndtér venligst ikke et resultat, før "
+"du manuelt har gjort noget ved filen."
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "revert handling of selected"
+msgstr "fortryd håndtering af valgte"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "emails"
+msgstr "emails"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "the mailbox"
+msgstr "mailboksen"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "files"
+msgstr "filer"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "the online drive"
+msgstr "online drevet"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "the shared drive"
+msgstr "fællesdrevet"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "the Exchange server"
+msgstr "Exchangeserveren"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "calendar events"
+msgstr "kalender events"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "Outlook"
+msgstr "Outlook"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "gmail"
+msgstr "gmail"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "the Google drive"
+msgstr "Google drevet"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid "selected"
+msgstr "valgt"
+
+#: reportapp/templates/results/undistributed.html
 msgid "distribute results"
 msgstr "frigiv resultater"
 
-#: reportapp/templates/report_content--undistributed.html
-#: reportapp/templates/report_content--undistributed_sbsys.html
+#: reportapp/templates/results/undistributed.html
 msgid "Close the window without releasing results."
 msgstr "Luk vinduet uden at frigive resultater."
 
