@@ -4,9 +4,11 @@
 # obtain one at http://mozilla.org/MPL/2.0/.
 
 import random
+from datetime import date
+
 import pytest
 from os2datascanner.engine2.rules.utilities.cpr_probability import (
-        CprProbabilityCalculator)
+        CprProbabilityCalculator, get_birth_date)
 
 
 def _cpr(time_from=None):
@@ -51,6 +53,18 @@ def _cpr(time_from=None):
 @pytest.fixture
 def cpr_calc():
     return CprProbabilityCalculator()
+
+
+@pytest.mark.parametrize("cpr, expected", [
+    ("0101369000", date(2036, 1, 1)),
+    ("0101379000", date(1937, 1, 1)),
+    ("0101364000", date(2036, 1, 1)),
+    ("0101374000", date(1937, 1, 1)),
+    ("0101575000", date(2057, 1, 1)),
+    ("0101585000", date(1858, 1, 1)),
+])
+def test_get_birth_date_century_boundaries(cpr, expected):
+    assert get_birth_date(cpr) == expected
 
 
 class TestCprTest:
