@@ -11,7 +11,7 @@ import requests
 from django.conf import settings
 from django.contrib.messages import get_messages
 from django.core.exceptions import ImproperlyConfigured, ValidationError
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.forms import modelform_factory
 from django.urls import reverse
 from django.utils.timezone import now
@@ -295,6 +295,55 @@ class TestSSOViewsReportClient:
             "edit-sso", kwargs={"org_id": idp.realm.organization.pk})
         assert [m.level_tag for m in get_messages(response.wsgi_request)] == ["error"]
         assert not idp.realm.clients.exists()
+
+
+@pytest.mark.django_db
+class TestSyncReportClientsCommand:
+
+    def test_syncs_every_realm_with_client(
+            self, monkeypatch, test_org, report_client, baldurs_gate_org, keycloak):
+        Realm.objects.create(
+            realm_id="baldurs-gate", organization=baldurs_gate_org, last_modified=now())
+        baldurs_gate_keycloak = FakeKeycloak()
+        monkeypatch.setattr(Realm, "make_caller", lambda realm: (
+            baldurs_gate_keycloak if realm.realm_id == "baldurs-gate" else keycloak))
+
+        call_command("keycloakctl", "sync-report-clients", stdout=io.StringIO())
+
+        assert [c["clientId"] for c in keycloak.clients] == [settings.OIDC_RP_CLIENT_ID]
+        assert not baldurs_gate_keycloak.clients
+        assert list(KeycloakClient.objects.values_list("realm__realm_id", flat=True)) == [
+            "waterdeep"]
+
+    def test_skips_realm_without_recorded_client(self, waterdeep_realm, keycloak):
+        keycloak.clients = FakeKeycloak({
+            "clientId": settings.OIDC_RP_CLIENT_ID, "secret": "generated"}).clients
+        stdout = io.StringIO()
+
+        call_command("keycloakctl", "sync-report-clients", stdout=stdout)
+
+        assert "skipped" in stdout.getvalue()
+        assert keycloak.clients[0]["secret"] == "generated"
+        assert not waterdeep_realm.clients.exists()
+
+    def test_fails_without_secret(self, report_client, keycloak, settings):
+        settings.OIDC_RP_CLIENT_SECRET = ""
+
+        with pytest.raises(CommandError):
+            call_command("keycloakctl", "sync-report-clients", stdout=io.StringIO())
+        assert not keycloak.clients
+
+    def test_fails_when_a_realm_fails(self, report_client, keycloak):
+        keycloak.down = True
+
+        with pytest.raises(CommandError):
+            call_command("keycloakctl", "sync-report-clients",
+                         stdout=io.StringIO(), stderr=io.StringIO())
+
+    def test_fails_for_unknown_realm_id(self, waterdeep_realm, keycloak):
+        with pytest.raises(CommandError):
+            call_command("keycloakctl", "sync-report-clients", "--realm-id", "neverwinter",
+                         stdout=io.StringIO())
 
 
 @pytest.mark.django_db

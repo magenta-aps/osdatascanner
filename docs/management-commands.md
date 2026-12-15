@@ -187,10 +187,15 @@ Usage: `keycloakctl <action> --argument`
 * `delete-user`: Used with `--user-id` (Keycloak user ID) deletes that user
 * `recreate-federation`: Deletes Keycloak User federation (if present) and creates a new one based
 on OSdatascanner `LDAPConfig`
+* `sync-report-clients`: Sets `OIDC_RP_CLIENT_SECRET` on the report client in every realm that
+has the client in admin, or only in `--realm-id`, and creates it in Keycloak if it is missing there.
+Other realms are skipped; single sign-on setup creates the client. Fails if
+`OIDC_RP_CLIENT_SECRET` is not set. Reports each realm that fails and exits with an error if any
+did.
 
 All actions but `list-realms`, can be provided a Keyclok realm id (which looks like a name),
 by `--realm-id`. If no realm id is provided, it is assumed that only one OSdatascanner `Realm` is
-present, and then that'll be used.
+present, and then that'll be used. Without one, `sync-report-clients` handles every realm.
 
 **OBS**: Do note that deleting Keycloak users (f.e. with`delete-user`) when Keycloak is set up
 with a User federation, may not behave as you expect. The user **will** be deleted, but will

@@ -12,6 +12,7 @@ from django.conf import settings
 from ...keycloak_services import request_access_token
 from ...models import LDAPConfig
 from ....import_services.models import Realm
+from ....import_services.models.realm import KeycloakClient
 
 
 class Command(BaseCommand):
@@ -26,6 +27,7 @@ class Command(BaseCommand):
                 "search-users",
                 "delete-user",
                 "recreate-federation",
+                "sync-report-clients",
             ],
             help="Action to perform",
         )
@@ -61,7 +63,7 @@ class Command(BaseCommand):
     def _warning(self, msg):
         self.stdout.write(msg, style_func=self.style.WARNING)
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: CCR001
         action = options["action"]
         realm_id = options.get("realm_id")
         username = options.get("username")
@@ -145,6 +147,30 @@ class Command(BaseCommand):
                 pprint(creating_conf)
                 _keycloak_creation(ldap_config)
                 self._success("Recreated federation successfully.")
+                return
+
+            case "sync-report-clients":
+                if not settings.OIDC_RP_CLIENT_SECRET:
+                    raise CommandError("OIDC_RP_CLIENT_SECRET is not set.")
+                realms = Realm.objects.all()
+                if realm_id:
+                    realms = realms.filter(realm_id=realm_id)
+                    if not realms.exists():
+                        raise CommandError(f"No Realm with realm_id {realm_id}.")
+                failed = False
+                for realm in realms:
+                    if not realm.clients.filter(client_id=settings.OIDC_RP_CLIENT_ID).exists():
+                        self._warning(f"{realm.realm_id}: no report client, skipped")
+                        continue
+                    try:
+                        KeycloakClient.sync_report_client(realm)
+                    except Exception as ex:
+                        failed = True
+                        self.stderr.write(f"{realm.realm_id}: {ex}")
+                    else:
+                        self._success(f"{realm.realm_id}: report client synchronised")
+                if failed:
+                    raise CommandError("Some report clients could not be synchronised.")
                 return
 
             case _:
