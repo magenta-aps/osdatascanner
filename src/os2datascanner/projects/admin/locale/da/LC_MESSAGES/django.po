@@ -5291,12 +5291,28 @@ msgstr ""
 "delegation'."
 
 #: organizations/views/keycloak_sso_views.py
+msgid ""
+"Single sign-on was saved, but could not be fully activated. Save again, and "
+"contact your system administrator if it keeps failing."
+msgstr ""
+"Single sign-on blev gemt, men kunne ikke aktiveres helt. Gem igen, og kontakt "
+"din systemadministrator, hvis det bliver ved med at fejle."
+
+#: organizations/views/keycloak_sso_views.py
 msgid "OSdatascanner user attribute"
 msgstr "OSdatascanner bruger attribut"
 
 #: organizations/views/keycloak_sso_views.py
 msgid "Claim attribute"
 msgstr "Claim attribut"
+
+#: organizations/views/keycloak_sso_views.py
+msgid ""
+"Single sign-on cannot be set up for this organization yet, because a system "
+"setting is missing. Contact your system administrator."
+msgstr ""
+"Single sign-on kan ikke sættes op for denne organisation endnu, fordi en "
+"systemindstilling mangler. Kontakt din systemadministrator."
 
 #: organizations/views/mixins.py
 msgid "Account not found."
