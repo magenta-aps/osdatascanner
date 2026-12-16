@@ -16,6 +16,9 @@ must match the report module's, or report logins fail. After upgrading, run
 - Moved all results templates in the report module into one `results/` folder with a shared base
   template, and gave them simpler names.
 
+- SBSYS result tables now look and work like the other result tables, and have their own
+  confirmation texts when handling cases.
+
 ## Version 3.34.3 15th December 2026
 
 "Yippee-ki-yay ❄️"

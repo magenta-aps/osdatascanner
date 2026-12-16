@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:02+0100\n"
+"POT-Creation-Date: 2026-12-16 15:12+0100\n"
 "Language: Danish\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1991,22 +1991,10 @@ msgstr "unavngiven sag"
 
 #: reportapp/templates/results/report_table/sbsys/row.html
 #, python-format
-msgid ""
-"\n"
-"              %(counter)s finding on this case\n"
-"            "
-msgid_plural ""
-"\n"
-"              %(counter)s findings on this case\n"
-"          "
-msgstr[0] ""
-"\n"
-"              %(counter)s fund på denne sag\n"
-"            "
-msgstr[1] ""
-"\n"
-"              %(counter)s fund på denne sag\n"
-"          "
+msgid "%(counter)s finding on this case"
+msgid_plural "%(counter)s findings on this case"
+msgstr[0] "%(counter)s fund på denne sag"
+msgstr[1] "%(counter)s fund på denne sag"
 
 #: reportapp/templates/results/report_table/sbsys/row.html
 msgid "Click here to open this case in SBSYS"
@@ -2035,6 +2023,16 @@ msgstr "Fortryder denne sag til uhåndteret."
 #: reportapp/templates/results/report_table/sbsys/row.html
 msgid "undo handling"
 msgstr "fortryd håndtering"
+
+#: reportapp/templates/results/report_table/sbsys/row.html
+msgid ""
+"You are about to handle this case. This only marks it as handled in "
+"OSdatascanner and does not change the case in SBSYS. Please do not handle a "
+"case before you have updated it in SBSYS."
+msgstr ""
+"Du er ved at håndtere denne sag. Den bliver kun markeret som håndteret i "
+"OSdatascanner og ændres ikke i SBSYS. Husk at opdatere sagen i SBSYS, før "
+"du håndterer den."
 
 #: reportapp/templates/results/report_table/sbsys/row.html
 msgid "Marks this case as handled."
@@ -2149,6 +2147,16 @@ msgstr "håndtér valgte resultater"
 #: reportapp/templates/results/report_table/toolbar.html
 msgid "handle selected"
 msgstr "håndtér valgte"
+
+#: reportapp/templates/results/report_table/toolbar.html
+msgid ""
+"You are about to handle the marked cases. This only marks them as handled in "
+"OSdatascanner and does not change the cases in SBSYS. Please do not handle a "
+"case before you have updated it in SBSYS."
+msgstr ""
+"Du er ved at håndtere de valgte sager. De bliver kun markeret som håndteret "
+"i OSdatascanner og ændres ikke i SBSYS. Husk at opdatere sagerne i SBSYS, før "
+"du håndterer dem."
 
 #: reportapp/templates/results/report_table/toolbar.html
 msgid ""
