@@ -109,6 +109,13 @@
           <span>{% trans "undo handling"|capfirst %}</span>
         </button>
       {% else %}
+        {% if request.user.account.time_since_last_handle > 172800 %}
+          {% blocktranslate asvar confirm_message trimmed %}
+            You are about to handle this case. This only marks it as handled in OSdatascanner and does not change the case in SBSYS.
+            Please do not handle a case before you have updated it in SBSYS.
+          {% endblocktranslate %}
+        {% endif %}
+
         <button class="button button--icon-text-button"
                 type="button"
                 title="{% trans "Marks this case as handled." %}"
@@ -123,6 +130,7 @@
                 hx-on:htmx:before-request="this.disabled = true"
                 hx-on:htmx:response-error="this.disabled = false"
                 hx-on:htmx:send-error="this.disabled = false"
+                {% if confirm_message %}hx-confirm="{{ confirm_message }}"{% endif %}
                 {% if not allow_handle %}disabled{% endif %}
                 name="handle-case">
           <i class="material-symbols text-secondary" aria-hidden="true">archive</i>

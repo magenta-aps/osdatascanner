@@ -26,6 +26,20 @@
       {% include "results/report_table/handle_dropdown.html" with choices=mass_resolution_choices is_mass_handle=True %}
     </div>
   {% else %}
+    {% if not is_handled and request.user.account.time_since_last_handle > 172800 %}
+      {% if "/sbsys" in request.path %}
+        {% blocktranslate asvar confirm_message trimmed %}
+          You are about to handle the marked cases. This only marks them as handled in OSdatascanner and does not change the cases in SBSYS.
+          Please do not handle a case before you have updated it in SBSYS.
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate asvar confirm_message trimmed %}
+          You are about to handle the marked results. This action does not change the files, that the results are about.
+          Please do not handle a result before action has been manually taken to the file.
+        {% endblocktranslate %}
+      {% endif %}
+    {% endif %}
+
     <button type="button"
             class="table-checkbox__action button button--icon-text-button"
             data-status="match-handle"
@@ -41,7 +55,7 @@
             hx-on:htmx:response-error="this.disabled = false"
             hx-on:htmx:send-error="this.disabled = false"
             {% if is_handled %} hx-vals='{"action":None}' {% elif "/sbsys" in request.path %} hx-vals='{"action":"6"}' {% else %} hx-vals='{"action":"0"}' {% endif %}
-            {% if request.user.account.time_since_last_handle > 172800 %} hx-confirm="{% trans 'You are about to handle the marked results. This action does not change the files, that the results are about. Please do not handle a result before action has been manually taken to the file.' %}" {% endif %}>
+            {% if confirm_message %}hx-confirm="{{ confirm_message }}"{% endif %}>
       <i class="material-symbols text-secondary" aria-hidden="true">{{ is_handled|yesno:"undo,archive" }}</i>
       <span>
         {% if is_handled %}
