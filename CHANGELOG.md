@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 3.3x.x xxth xxx 202x
+
+""
+
+### General improvements
+
+- Moved all results templates in the report module into one `results/` folder with a shared base
+  template, and gave them simpler names.
+
 ## Version 3.34.3 15th December 2026
 
 "Yippee-ki-yay ❄️"

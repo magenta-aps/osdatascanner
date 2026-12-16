@@ -38,7 +38,7 @@
           <tr class="datatablex__row table-topbar topbar-stick sticky">
             <th colspan="7">
               <div class="table-toolbar">
-                {% include "components/report_table/toolbar.html" %}
+                {% include "results/report_table/toolbar.html" %}
 
                 {% comment %}
                   TODO: Remove the dropdown options for SBSYS results. 
@@ -137,7 +137,7 @@
 
         <tbody>
           {% for cr in container_reports %}
-            {% include "components/report_table/sbsys/row_group.html" %}
+            {% include "results/report_table/sbsys/row.html" %}
           {% empty %}
             <tr class="datatablex__row">
               <td colspan="7" class="datatable__column--nodata">{% trans "No results were found" %}</td>

@@ -148,9 +148,7 @@
       </thead>
 
       <tbody>
-        {% for document_report in cr.visible_reports %}
-          {% include "components/report_table/sbsys/row.html" %}
-        {% endfor %}
+        {% include "results/report_table/sbsys/row_findings_list.html" %}
       </tbody>
     </table>
   </td>

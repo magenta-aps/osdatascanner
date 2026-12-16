@@ -1,0 +1,16 @@
+{# sbsys/row_findings_list.html #}
+{# The findings inside a case's nested, compact matches-list table -- #}
+{# see sbsys/row.html. Purely informational: only the #}
+{# case as a whole is handled/opened, so there's nothing to click here. #}
+
+{% for document_report in cr.visible_reports %}
+  <tr>
+    <td class="matches-list__column column--document">
+      <div class="tooltip">
+        <div class="overflow-ellipsis">
+          <span data-tooltip-text>{{ document_report.matches.handle.presentation_name|capfirst }}</span>
+        </div>
+      </div>
+    </td>
+  </tr>
+{% endfor %}

@@ -23,7 +23,7 @@
         <i class="material-symbols handle-result-dropdown__toggle-icon"
            aria-hidden="true">expand_more</i>
       </button>
-      {% include "components/report_table/handle_dropdown.html" with choices=mass_resolution_choices is_mass_handle=True %}
+      {% include "results/report_table/handle_dropdown.html" with choices=mass_resolution_choices is_mass_handle=True %}
     </div>
   {% else %}
     <button type="button"
@@ -55,42 +55,42 @@
   {% if show_msgraph_email_mass_delete_button %}
     {% blocktranslate asvar source_type %}emails{% endblocktranslate %}
     {% blocktranslate asvar source %}the mailbox{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-mail" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-mail" %}
   {% endif %}
   {% if show_msgraph_file_mass_delete_button %}
     {% blocktranslate asvar source_type %}files{% endblocktranslate %}
     {% blocktranslate asvar source %}the online drive{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-file" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-file" %}
   {% endif %}
   {% if show_smb_mass_delete_button %}
     {% blocktranslate asvar source_type %}files{% endblocktranslate %}
     {% blocktranslate asvar source %}the shared drive{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-smb-file" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-smb-file" %}
   {% endif %}
   {% if show_ews_mass_delete_button %}
     {% blocktranslate asvar source_type %}emails{% endblocktranslate %}
     {% blocktranslate asvar source %}the Exchange server{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-ews-mail" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-ews-mail" %}
   {% endif %}
   {% if show_ews_calendar_mass_delete_button %}
     {% blocktranslate asvar source_type %}calendar events{% endblocktranslate %}
     {% blocktranslate asvar source %}the Exchange server{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-ews-calendar" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-ews-calendar" %}
   {% endif %}
   {% if show_msgraph_calendar_mass_delete_button %}
     {% blocktranslate asvar source_type %}calendar events{% endblocktranslate %}
     {% blocktranslate asvar source %}Outlook{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-msgraph-calendar" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-msgraph-calendar" %}
   {% endif %}
   {% if show_gmail_mass_delete_button %}
     {% blocktranslate asvar source_type %}emails{% endblocktranslate %}
     {% blocktranslate asvar source %}gmail{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-gmail" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-gmail" %}
   {% endif %}
   {% if show_gdrive_mass_delete_button %}
     {% blocktranslate asvar source_type %}files{% endblocktranslate %}
     {% blocktranslate asvar source %}the Google drive{% endblocktranslate %}
-    {% include "components/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-gdrive" %}
+    {% include "results/report_table/mass_delete.html" with source_type=source_type source=source url_name="mass-delete-gdrive" %}
   {% endif %}
 
   <span class="selected-cb">

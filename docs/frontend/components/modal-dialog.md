@@ -66,7 +66,7 @@ The grant modal is inserted by htmx, so it opens itself with `data-open-on-load`
 
 Then render it with the two required context variables, `modal_id` and `close_label`. There are two ways to do this.
 
-**Include it in a page**, as the release-results modal (`modal__distribute-results.html`) does in `report_content--undistributed.html`:
+**Include it in a page**, as the release-results modal (`modal__distribute-results.html`) does in `results/undistributed.html`:
 
 ``` html
 {% translate "Close the window without releasing results." as close_label %}

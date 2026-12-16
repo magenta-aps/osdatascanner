@@ -27,6 +27,6 @@ class TestLoginRequired:
         request.user = user
         response = UserReportView.as_view()(request)
 
-        # Should get status code 200 OK and report_content--personal.html template
+        # Should get status code 200 OK and results/personal.html template
         assert response.status_code == 200
-        assert "report_content--personal.html" in response.template_name
+        assert "results/personal.html" in response.template_name

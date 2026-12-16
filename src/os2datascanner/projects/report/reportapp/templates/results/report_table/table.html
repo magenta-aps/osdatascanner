@@ -42,7 +42,7 @@
           <tr class="datatablex__row table-topbar topbar-stick sticky">
             <th colspan="8">
               <div class="table-toolbar">
-                {% include "components/report_table/toolbar.html" %}
+                {% include "results/report_table/toolbar.html" %}
 
                 <div class="table-toolbar__content-right">
                   <button type="button" class="toggle probability-toggle" aria-pressed="false">
@@ -162,9 +162,9 @@
         <tbody>
           {% for document_report in document_reports %}
             {% if is_handled %}
-              {% include "components/report_table/actions_handled.html" %}
+              {% include "results/report_table/actions_handled.html" %}
             {% else %}
-              {% include "components/report_table/actions_unhandled.html" %}
+              {% include "results/report_table/actions_unhandled.html" %}
             {% endif %}
           {% empty %}
             <tr class="datatablex__row">

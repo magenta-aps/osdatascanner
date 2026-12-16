@@ -1,8 +1,8 @@
-{# report_content--personal_sbsys.html #}
+{# results/base.html #}
 
 {% extends "index.html" %}
 
-{% load i18n l10n %}
+{% load i18n %}
 
 {% block content-header %}
   <h1 class="page-title">{% trans "Results" %}</h1>
@@ -10,6 +10,8 @@
 {% endblock content-header %}
 
 {% block content %}
-  {% include "components/report_table/filters.html" %}
-  {% include "components/report_table/sbsys/table.html" %}
+  {% include "results/report_table/filters.html" %}
+  {% block results-table %}
+    {% include "results/report_table/table.html" %}
+  {% endblock results-table %}
 {% endblock content %}
