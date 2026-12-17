@@ -22,6 +22,8 @@
     </h1>
   </div>
 
+  {% for error in form.non_field_errors %}<div class="form__error">{{ error }}</div>{% endfor %}
+
   <form class="form" id="identity-provider-form" method="post">
     {% csrf_token %}
     <div class="data-form">

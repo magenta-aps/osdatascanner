@@ -43,6 +43,8 @@ MSGRAPH_TENANT_ID = ""
 
 # KEYCLOAK
 # These settings require a os2datascanner client, and a osdatascanner realm in Keycloak.
+# Same secret as in admin, which sets it on the report client of every realm
+OIDC_RP_CLIENT_SECRET = "dev-report-secret"
 # endpoints
 OIDC_OP_AUTHORIZATION_ENDPOINT = "http://localhost:8090/auth/realms/osdatascanner/protocol/openid-connect/auth"
 OIDC_OP_TOKEN_ENDPOINT = "http://localhost:8090/auth/realms/osdatascanner/protocol/openid-connect/token"

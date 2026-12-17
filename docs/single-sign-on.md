@@ -30,8 +30,9 @@ OIDC_CREATE_USER = false
 KEYCLOAK_BASE_URL = ""
 KEYCLOAK_ADMIN_CLIENT = ""
 KEYCLOAK_ADMIN_SECRET = ""
-# It's important that this corresponds to the same value in the report module!
+# It's important that these correspond to the same values in the report module!
 OIDC_RP_CLIENT_ID = ""
+OIDC_RP_CLIENT_SECRET = ""
 
 ```
 
@@ -65,6 +66,17 @@ OIDC_RP_CLIENT_ID = ""
     This client represents OSdatascanner.
     It is important that this is the same as in Report.
 
+* **OIDC_RP_CLIENT_SECRET**
+
+    Secret that admin sets on the report client in each realm, which makes it a confidential
+    client. Must be the same as in Report. When empty, admin leaves the client type to Keycloak,
+    which makes it a public client without a secret. Required once more than one realm has a
+    report client, so that only one realm can have a public client. Admin overwrites the secret
+    in Keycloak every time it updates the client, so set it in Admin and Report at the same time.
+    Emptying it again does not make the clients public, and Report logins then fail, as Report
+    sends no secret to a confidential client.
+    `django-admin keycloakctl sync-report-clients` applies it to existing realms.
+
 ### Report settings
 
 ```yaml
@@ -95,10 +107,9 @@ LOGOUT_URL = ""
     This client represents OSdatascanner.
     It is important that this is the same as in Admin.
 
-  * **OIDC_RP_CLIENT_SECRET**
+* **OIDC_RP_CLIENT_SECRET**
 
-    Setting needs to be present otherwise the OIDC package will fail,
-    but we currently don't need an actual value.
+    Secret of the report client in Keycloak. Must be the same as in Admin.
 
 * **OIDC_CREATE_USER**
 
