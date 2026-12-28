@@ -975,55 +975,6 @@ $font-size_subtitle: 0.875rem;
     }
   }
 
-  &__row.sbsys-case-group__summary {
-    // Marks each case's own row as a distinct group, not just another
-    // result -- a top border between one case and the next, since rounded
-    // corners/shadows don't render cleanly on table rows.
-    border-top: 1px solid rgba(0, 0, 0, 0.2);
-
-    .sbsys-case-group__title {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 0.5rem;
-
-      .material-symbols {
-        color: var(--color-primary-dark);
-        flex-shrink: 0;
-        // Figma's icon frame is a 44px "hug" box: the 24px glyph plus 10px
-        // padding on every side, not a bare icon flush against the text.
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-      }
-
-      &-text {
-        min-width: 0;
-        // So overflow-ellipsis on .title can actually kick in inside a flex item.
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-
-        .title {
-          font-weight: 500;
-        }
-
-        .subtitle {
-          font-size: 0.813rem;
-          color: var(--color-text-secondary);
-        }
-      }
-    }
-
-    &.sbsys-case-group__summary--expanded
-      .sbsys-case-group__toggle
-      .material-symbols {
-      transform: rotate(180deg);
-    }
-  }
-
   .column {
     width: auto;
     /* Sets all column widths to auto unless otherwise specified. */
@@ -1240,6 +1191,28 @@ $font-size_subtitle: 0.875rem;
     &:last-child {
       border-top-right-radius: 0;
     }
+  }
+}
+
+.case-summary {
+  @include layout-horizontal(1rem);
+
+  &__icon {
+    color: var(--color-primary-dark);
+  }
+
+  .td-content__container {
+    min-width: 0;
+  }
+
+  &__text {
+    @include layout-vertical(0.25rem);
+    max-width: 100%;
+  }
+
+  &__subtitle {
+    font-size: 0.813rem;
+    color: var(--color-text-secondary);
   }
 }
 
@@ -1979,8 +1952,12 @@ $relative_table_width--admin: calc(100vw - #{$sidemenu_and_content});
 
     &--actions {
       // Default widths:
-      --base_width: 6.625rem;
+      --base_width: 8.75rem;
       --false-positive_width: 0rem;
+
+      &.handled {
+        --base_width: 11.75rem;
+      }
 
       &.false-positive {
         --false-positive_width: 9.125rem;
@@ -2105,13 +2082,6 @@ $relative_table_width--admin: calc(100vw - #{$sidemenu_and_content});
         padding-top: 2rem; // Add visual space between button and rows above.
       }
     }
-  }
-
-  // .expand-row's <col> needs room for a handle button plus a separate
-  // caret, wider than any single-control --base_width variant above --
-  // and wide enough for its longest label, "Fortryd håndtering".
-  .column--actions.expand-row {
-    --base_width: 13rem;
   }
 }
 

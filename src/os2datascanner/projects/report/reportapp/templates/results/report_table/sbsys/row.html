@@ -1,7 +1,6 @@
 {% load i18n l10n humanize handle_extras %}
-<tr class="datatablex__row sbsys-case-group__summary"
-    data-case-id="{{ cr.pk|unlocalize }}">
-  <td class="column--checkbox">
+<tr data-type="{{ cr.source_type }}" class="datatablex__row">
+  <td class="column column--checkbox">
     <div class="ds-checkbox">
       <input type="checkbox"
              id="table-checkbox-case-{{ cr.pk|unlocalize }}"
@@ -15,22 +14,24 @@
     </div>
   </td>
 
-  <td class="column--name">
-    <div class="td-content__container sbsys-case-group__title">
-      <i class="material-symbols" aria-hidden="true">folder</i>
-      <div class="sbsys-case-group__title-text">
-        {% translate "untitled case"|capfirst as untitled_case_label %}
-        <div class="tooltip">
-          <div class="title overflow-ellipsis">
-            <strong data-tooltip-text>{{ cr.handle.title|default:untitled_case_label }}</strong>
+  <td class="column column--name">
+    <div class="case-summary">
+      <i class="material-symbols case-summary__icon" aria-hidden="true">folder</i>
+      <div class="td-content__container">
+        <div class="case-summary__text">
+          {% translate "untitled case"|capfirst as untitled_case_label %}
+          <div class="tooltip">
+            <div class="overflow-ellipsis">
+              <strong data-tooltip-text>{{ cr.handle.title|default:untitled_case_label }}</strong>
+            </div>
           </div>
-        </div>
-        <div class="subtitle">
-          {% blocktrans count counter=cr.dr_count %}
+          <div class="case-summary__subtitle">
+            {% blocktrans count counter=cr.dr_count trimmed %}
               {{ counter }} finding on this case
             {% plural %}
               {{ counter }} findings on this case
-          {% endblocktrans %}
+            {% endblocktrans %}
+          </div>
         </div>
 
         {% with case_url=cr.case_handle|present_url %}
@@ -52,7 +53,7 @@
     </div>
   </td>
 
-  <td class="column--deviations">
+  <td class="column column--deviations">
     <div class="td__flex-container">
       {% for deviation in cr|get_deviations %}
         <div class="status tooltip">
@@ -65,7 +66,7 @@
     </div>
   </td>
 
-  <td class="column--case-number">
+  <td class="column column--case-number">
     <div class="matches_container">
       <div class="matches">
         <button type="button"
@@ -78,14 +79,14 @@
     </div>
   </td>
 
-  <td class="column--datasource_creation_time">
+  <td class="column column--datasource_creation_time">
     {% translate "unknown" as unknown_label %}
-    {{ cr.datasource_creation_time|naturalday:"j. M Y"|default_if_none:unknown_label|capfirst }}
+    {{ cr.datasource_creation_time|naturalday:"d. M Y"|default_if_none:unknown_label|capfirst }}
   </td>
 
-  <td class="column--datasource_last_modified">{{ cr.datasource_last_modified|naturalday:"j. M Y"|capfirst }}</td>
+  <td class="column column--datasource_last_modified">{{ cr.datasource_last_modified|naturalday:"d. M Y"|capfirst }}</td>
 
-  <td class="column--actions">
+  <td class="column column--actions">
     <div class="button-group text-align-right">
       {% if is_handled %}
         <button class="button button--icon-text-button"
@@ -108,6 +109,13 @@
           <span>{% trans "undo handling"|capfirst %}</span>
         </button>
       {% else %}
+        {% if request.user.account.time_since_last_handle > 172800 %}
+          {% blocktranslate asvar confirm_message trimmed %}
+            You are about to handle this case. This only marks it as handled in OSdatascanner and does not change the case in SBSYS.
+            Please do not handle a case before you have updated it in SBSYS.
+          {% endblocktranslate %}
+        {% endif %}
+
         <button class="button button--icon-text-button"
                 type="button"
                 title="{% trans "Marks this case as handled." %}"
@@ -122,24 +130,25 @@
                 hx-on:htmx:before-request="this.disabled = true"
                 hx-on:htmx:response-error="this.disabled = false"
                 hx-on:htmx:send-error="this.disabled = false"
+                {% if confirm_message %}hx-confirm="{{ confirm_message }}"{% endif %}
                 {% if not allow_handle %}disabled{% endif %}
                 name="handle-case">
           <i class="material-symbols text-secondary" aria-hidden="true">archive</i>
           <span>{% trans "handle case"|capfirst %}</span>
         </button>
       {% endif %}
-
-      <button type="button" class="button button--caret-button sbsys-case-group__toggle" title="{% trans "Show/hide the individual results on this case" %}">
-        <i id="expand_more" class="material-symbols" aria-hidden="true">expand_more</i>
-      </button>
     </div>
+  </td>
+
+  <td class="column column--show-more">
+    <button type="button" class="matches-expand button button--caret-button" title="{% trans "Show/hide the individual results on this case" %}">
+      <i id="expand_more" class="material-symbols" aria-hidden="true">expand_more</i>
+    </button>
   </td>
 </tr>
 
-<tr class="datatablex__row datatablex__row--expanded matches-list sbsys-case-group__detail"
-    data-case-id="{{ cr.pk|unlocalize }}"
-    hidden>
-  <td colspan="7">
+<tr class="datatablex__row datatablex__row--expanded matches-list" hidden>
+  <td colspan="8">
     <table class="smaller datatable compressed">
       <thead>
         <tr>
